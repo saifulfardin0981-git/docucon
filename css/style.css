@@ -1,0 +1,38 @@
+/* Active Tab Styling */
+.tab-btn {
+  color: #475569; /* slate-600 */
+}
+
+.tab-btn:hover:not(.active) {
+  color: #0f172a; /* slate-900 */
+  background-color: rgba(255, 255, 255, 0.5);
+}
+
+.tab-btn.active {
+  background-color: #ffffff;
+  color: #4f46e5; /* indigo-600 */
+  box-shadow: 0 1px 3px rgba(0, 0, 0, 0.08);
+}
+
+/* Dropzone Drag-Over Highlight */
+.dropzone.drag-active {
+  border-color: #4f46e5;
+  background-color: #eef2ff; /* indigo-50 */
+  transform: scale(1.005);
+}
+
+/* Smooth Panel Fade-In */
+.tool-panel {
+  animation: fadeIn 0.2s ease-in-out;
+}
+
+@keyframes fadeIn {
+  from {
+    opacity: 0;
+    transform: translateY(4px);
+  }
+  to {
+    opacity: 1;
+    transform: translateY(0);
+  }
+}

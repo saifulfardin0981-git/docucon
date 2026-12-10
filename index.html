@@ -1,0 +1,296 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>DocuCon — 100% Private Browser PDF Studio | Merge, Split & Convert Offline</title>
+  <meta name="description" content="Merge PDFs, split pages, and convert images to PDF 100% inside your browser. Zero file uploads, instant speed, and complete privacy." />
+  <meta name="keywords" content="merge pdf offline, browser pdf editor, no upload pdf tool, images to pdf, split pdf private, docucon" />
+  <meta name="robots" content="index, follow" />
+
+  <!-- Open Graph for Social Sharing -->
+  <meta property="og:title" content="DocuCon — Privacy-First Browser PDF Studio" />
+  <meta property="og:description" content="Your files never leave your device. Merge, split, and convert PDFs instantly in your browser." />
+  <meta property="og:type" content="website" />
+
+  <!-- Tailwind CSS CDN -->
+  <script src="https://cdn.tailwindcss.com"></script>
+
+  <!-- pdf-lib CDN (Client-Side PDF Engine) -->
+  <script src="https://unpkg.com/pdf-lib@1.17.1/dist/pdf-lib.min.js"></script>
+
+  <!-- Custom Styles -->
+  <link rel="stylesheet" href="css/style.css" />
+</head>
+<body class="bg-slate-50 text-slate-800 antialiased min-h-screen flex flex-col">
+
+  <!-- Top Navigation Bar -->
+  <header class="bg-white border-b border-slate-200 sticky top-0 z-40">
+    <div class="max-w-6xl mx-auto px-4 sm:px-6 h-16 flex items-center justify-between">
+      <!-- Brand Logo -->
+      <a href="#" class="flex items-center gap-2.5 group">
+        <div class="w-9 h-9 rounded-lg bg-indigo-600 text-white flex items-center justify-center font-bold text-lg shadow-sm group-hover:bg-indigo-700 transition">
+          D
+        </div>
+        <div>
+          <span class="font-bold text-xl tracking-tight text-slate-900">Docu<span class="text-indigo-600">Con</span></span>
+          <span class="hidden sm:inline-block text-xs text-slate-400 ml-1.5 font-medium">PDF Studio</span>
+        </div>
+      </a>
+
+      <!-- Live Privacy Shield Badge -->
+      <div class="flex items-center gap-2 bg-emerald-50 border border-emerald-200 text-emerald-800 px-3 py-1.5 rounded-full text-xs sm:text-sm font-medium shadow-xs">
+        <span class="w-2 h-2 rounded-full bg-emerald-500 animate-pulse"></span>
+        <svg class="w-4 h-4 text-emerald-600 shrink-0" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+          <path stroke-linecap="round" stroke-linejoin="round" d="M9 12l2 2 4-4m5.618-4.016A11.955 11.955 0 0112 2.944a11.955 11.955 0 01-8.618 3.04A12.02 12.02 0 003 9c0 5.591 3.824 10.29 9 11.622 5.176-1.332 9-6.03 9-11.622 0-1.042-.133-2.052-.382-3.016z" />
+        </svg>
+        <span>100% Offline in Browser <span class="hidden md:inline">— Files Never Leave Your Device</span></span>
+      </div>
+    </div>
+  </header>
+
+  <!-- Main Content -->
+  <main class="flex-grow max-w-5xl w-full mx-auto px-4 sm:px-6 py-8">
+
+    <!-- Hero Headline -->
+    <section class="text-center mb-8">
+      <h1 class="text-3xl sm:text-4xl font-extrabold text-slate-900 tracking-tight mb-3">
+        Private, Instant PDF Tools — <span class="text-indigo-600">Zero Server Uploads</span>
+      </h1>
+      <p class="text-slate-600 max-w-2xl mx-auto text-sm sm:text-base">
+        Process sensitive contracts, IDs, and study documents directly on your device using local browser memory. Fast, free, and completely private.
+      </p>
+    </section>
+
+    <!-- AdSense-Safe Top Banner Slot (Spaced away from interactive buttons) -->
+    <div id="ad-slot-top" class="w-full max-w-3xl mx-auto mb-8 min-h-[90px] bg-slate-100/80 border border-dashed border-slate-300 rounded-xl flex items-center justify-center text-xs text-slate-400 select-none">
+      <span>Advertisement Space (728x90 Responsive Banner)</span>
+    </div>
+
+    <!-- Tool Navigation Tabs -->
+    <nav aria-label="PDF Tools" class="grid grid-cols-3 gap-2 sm:gap-4 max-w-2xl mx-auto mb-6 bg-slate-200/70 p-1.5 rounded-2xl">
+      <button type="button" data-tab="merge" class="tab-btn active flex items-center justify-center gap-2 py-2.5 px-3 rounded-xl text-xs sm:text-sm font-semibold transition cursor-pointer">
+        <svg class="w-4 h-4 shrink-0" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+          <path stroke-linecap="round" stroke-linejoin="round" d="M8 7v8a2 2 0 002 2h6M8 7V5a2 2 0 012-2h4.586a1 1 0 01.707.293l4.414 4.414a1 1 0 01.293.707V15a2 2 0 01-2 2h-2M8 7H6a2 2 0 00-2 2v10a2 2 0 002 2h8a2 2 0 002-2v-2" />
+        </svg>
+        <span>Merge PDF</span>
+      </button>
+
+      <button type="button" data-tab="split" class="tab-btn flex items-center justify-center gap-2 py-2.5 px-3 rounded-xl text-xs sm:text-sm font-semibold transition cursor-pointer">
+        <svg class="w-4 h-4 shrink-0" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+          <path stroke-linecap="round" stroke-linejoin="round" d="M14.121 14.121L19 19m-7-7l7-7m-7 7l-2.879 2.879M12 12L9.121 9.121m0 5.758a3 3 0 10-4.243 4.243 3 3 0 004.243-4.243zm0-5.758a3 3 0 10-4.243-4.243 3 3 0 004.243 4.243z" />
+        </svg>
+        <span>Split / Extract</span>
+      </button>
+
+      <button type="button" data-tab="img2pdf" class="tab-btn flex items-center justify-center gap-2 py-2.5 px-3 rounded-xl text-xs sm:text-sm font-semibold transition cursor-pointer">
+        <svg class="w-4 h-4 shrink-0" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+          <path stroke-linecap="round" stroke-linejoin="round" d="M4 16l4.586-4.586a2 2 0 012.828 0L16 16m-2-2l1.586-1.586a2 2 0 012.828 0L20 14m-6-6h.01M6 20h12a2 2 0 002-2V6a2 2 0 00-2-2H6a2 2 0 00-2 2v12a2 2 0 002 2z" />
+        </svg>
+        <span>Images to PDF</span>
+      </button>
+    </nav>
+
+    <!-- Main Tool Workspace Container -->
+    <div class="bg-white rounded-2xl shadow-sm border border-slate-200 p-5 sm:p-8 mb-10">
+
+      <!-- ==================== PANEL 1: MERGE PDF ==================== -->
+      <section id="panel-merge" class="tool-panel">
+        <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-2 mb-5">
+          <div>
+            <h2 class="text-xl font-bold text-slate-900">Merge Multiple PDFs</h2>
+            <p class="text-sm text-slate-500">Combine multiple PDF files into one document and arrange their exact page order.</p>
+          </div>
+          <span class="text-xs font-medium bg-indigo-50 text-indigo-700 px-2.5 py-1 rounded-md self-start">Local Memory Mode</span>
+        </div>
+
+        <!-- Dropzone -->
+        <div id="merge-dropzone" class="dropzone border-2 border-dashed border-slate-300 rounded-xl p-8 text-center hover:border-indigo-500 hover:bg-indigo-50/40 transition cursor-pointer">
+          <input type="file" id="merge-input" accept="application/pdf" multiple class="hidden" />
+          <div class="w-12 h-12 rounded-full bg-indigo-100 text-indigo-600 flex items-center justify-center mx-auto mb-3">
+            <svg class="w-6 h-6" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+              <path stroke-linecap="round" stroke-linejoin="round" d="M12 4v16m8-8H4" />
+            </svg>
+          </div>
+          <p class="font-semibold text-slate-800">Click to select PDFs or drag & drop here</p>
+          <p class="text-xs text-slate-400 mt-1">Supports multiple .pdf files • No file size upload limits</p>
+        </div>
+
+        <!-- Selected Files List (Populated by merge.js) -->
+        <div id="merge-file-list" class="mt-5 space-y-2 hidden"></div>
+
+        <!-- Action Controls -->
+        <div id="merge-actions" class="mt-6 pt-4 border-t border-slate-100 flex flex-wrap items-center justify-between gap-3 hidden">
+          <button type="button" id="merge-clear-btn" class="text-sm text-slate-500 hover:text-rose-600 font-medium px-3 py-2 rounded-lg transition cursor-pointer">
+            Clear All
+          </button>
+          <button type="button" id="merge-submit-btn" class="bg-indigo-600 hover:bg-indigo-700 text-white font-semibold text-sm px-6 py-3 rounded-xl shadow-sm transition flex items-center gap-2 cursor-pointer">
+            <span>Merge & Download PDF</span>
+            <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+              <path stroke-linecap="round" stroke-linejoin="round" d="M4 16v1a3 3 0 003 3h10a3 3 0 003-3v-1m-4-4l-4 4m0 0l-4-4m4 4V4" />
+            </svg>
+          </button>
+        </div>
+      </section>
+
+      <!-- ==================== PANEL 2: SPLIT / EXTRACT PDF ==================== -->
+      <section id="panel-split" class="tool-panel hidden">
+        <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-2 mb-5">
+          <div>
+            <h2 class="text-xl font-bold text-slate-900">Split or Extract PDF Pages</h2>
+            <p class="text-sm text-slate-500">Extract specific page numbers or ranges (e.g., 1-3, 5, 8) into a clean new PDF.</p>
+          </div>
+          <span class="text-xs font-medium bg-indigo-50 text-indigo-700 px-2.5 py-1 rounded-md self-start">Local Memory Mode</span>
+        </div>
+
+        <!-- Dropzone -->
+        <div id="split-dropzone" class="dropzone border-2 border-dashed border-slate-300 rounded-xl p-8 text-center hover:border-indigo-500 hover:bg-indigo-50/40 transition cursor-pointer">
+          <input type="file" id="split-input" accept="application/pdf" class="hidden" />
+          <div class="w-12 h-12 rounded-full bg-indigo-100 text-indigo-600 flex items-center justify-center mx-auto mb-3">
+            <svg class="w-6 h-6" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+              <path stroke-linecap="round" stroke-linejoin="round" d="M9 12h6m-6 4h6m2 5H7a2 2 0 01-2-2V5a2 2 0 012-2h5.586a1 1 0 01.707.293l5.414 5.414a1 1 0 01.293.707V19a2 2 0 01-2 2z" />
+            </svg>
+          </div>
+          <p class="font-semibold text-slate-800">Select a single PDF file to split</p>
+          <p class="text-xs text-slate-400 mt-1">Processed 100% locally in your browser</p>
+        </div>
+
+        <!-- Split Workspace (Populated by split.js) -->
+        <div id="split-workspace" class="mt-6 hidden space-y-4">
+          <div id="split-file-info" class="p-4 bg-slate-50 border border-slate-200 rounded-xl flex items-center justify-between"></div>
+
+          <div>
+            <label for="split-range" class="block text-sm font-semibold text-slate-700 mb-1.5">
+              Pages to Extract (e.g., <code class="text-indigo-600 bg-indigo-50 px-1.5 py-0.5 rounded">1-3, 5, 7-9</code>)
+            </label>
+            <input type="text" id="split-range" placeholder="Enter page numbers or ranges..." class="w-full px-4 py-2.5 rounded-xl border border-slate-300 focus:outline-none focus:ring-2 focus:ring-indigo-500 text-sm" />
+          </div>
+
+          <div class="pt-3 flex items-center justify-between">
+            <button type="button" id="split-reset-btn" class="text-sm text-slate-500 hover:text-rose-600 font-medium px-3 py-2 cursor-pointer">
+              Choose Another File
+            </button>
+            <button type="button" id="split-submit-btn" class="bg-indigo-600 hover:bg-indigo-700 text-white font-semibold text-sm px-6 py-3 rounded-xl shadow-sm transition cursor-pointer">
+              Extract & Download PDF
+            </button>
+          </div>
+        </div>
+      </section>
+
+      <!-- ==================== PANEL 3: IMAGES TO PDF ==================== -->
+      <section id="panel-img2pdf" class="tool-panel hidden">
+        <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-2 mb-5">
+          <div>
+            <h2 class="text-xl font-bold text-slate-900">Images to PDF Converter</h2>
+            <p class="text-sm text-slate-500">Convert JPG, PNG, or WebP photos into a clean, shareable PDF document.</p>
+          </div>
+          <span class="text-xs font-medium bg-indigo-50 text-indigo-700 px-2.5 py-1 rounded-md self-start">Local Memory Mode</span>
+        </div>
+
+        <!-- Dropzone -->
+        <div id="img-dropzone" class="dropzone border-2 border-dashed border-slate-300 rounded-xl p-8 text-center hover:border-indigo-500 hover:bg-indigo-50/40 transition cursor-pointer">
+          <input type="file" id="img-input" accept="image/jpeg, image/png, image/webp" multiple class="hidden" />
+          <div class="w-12 h-12 rounded-full bg-indigo-100 text-indigo-600 flex items-center justify-center mx-auto mb-3">
+            <svg class="w-6 h-6" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+              <path stroke-linecap="round" stroke-linejoin="round" d="M4 16l4.586-4.586a2 2 0 012.828 0L16 16m-2-2l1.586-1.586a2 2 0 012.828 0L20 14m-6-6h.01M6 20h12a2 2 0 002-2V6a2 2 0 00-2-2H6a2 2 0 00-2 2v12a2 2 0 002 2z" />
+            </svg>
+          </div>
+          <p class="font-semibold text-slate-800">Click to select images or drag & drop here</p>
+          <p class="text-xs text-slate-400 mt-1">Supports JPG, PNG, and WebP • Instant local conversion</p>
+        </div>
+
+        <!-- Image Preview Grid & Controls (Populated by img2pdf.js) -->
+        <div id="img-workspace" class="mt-6 hidden">
+          <div class="flex flex-wrap items-center justify-between gap-4 mb-4 p-3.5 bg-slate-50 rounded-xl border border-slate-200">
+            <div class="flex items-center gap-3">
+              <label for="img-page-size" class="text-xs font-semibold text-slate-700">Page Size:</label>
+              <select id="img-page-size" class="text-xs bg-white border border-slate-300 rounded-lg px-3 py-1.5 focus:outline-none focus:ring-2 focus:ring-indigo-500">
+                <option value="fit">Fit to Image Size (Original)</option>
+                <option value="a4">A4 Standard (Portrait)</option>
+                <option value="letter">US Letter (Portrait)</option>
+              </select>
+            </div>
+            <button type="button" id="img-clear-btn" class="text-xs text-rose-600 hover:underline font-medium cursor-pointer">
+              Remove All Images
+            </button>
+          </div>
+
+          <div id="img-preview-list" class="grid grid-cols-2 sm:grid-cols-3 md:grid-cols-4 gap-3 mb-6"></div>
+
+          <div class="flex justify-end">
+            <button type="button" id="img-submit-btn" class="bg-indigo-600 hover:bg-indigo-700 text-white font-semibold text-sm px-6 py-3 rounded-xl shadow-sm transition cursor-pointer">
+              Create & Download PDF
+            </button>
+          </div>
+        </div>
+      </section>
+
+    </div>
+
+    <!-- AdSense-Safe Bottom Content Slot -->
+    <div id="ad-slot-bottom" class="w-full max-w-3xl mx-auto mb-12 min-h-[90px] bg-slate-100/80 border border-dashed border-slate-300 rounded-xl flex items-center justify-center text-xs text-slate-400 select-none">
+      <span>Advertisement Space (Responsive Content Unit)</span>
+    </div>
+
+    <!-- SEO & AdSense Value Content Section -->
+    <section class="grid md:grid-cols-3 gap-6 mb-12">
+      <div class="bg-white p-6 rounded-2xl border border-slate-200">
+        <h3 class="font-bold text-slate-900 mb-2">Zero Server Uploads</h3>
+        <p class="text-sm text-slate-600 leading-relaxed">
+          Unlike traditional online converters, DocuCon runs entirely inside your web browser. Your bank statements, IDs, and legal contracts never touch an external server.
+        </p>
+      </div>
+      <div class="bg-white p-6 rounded-2xl border border-slate-200">
+        <h3 class="font-bold text-slate-900 mb-2">Instant Processing Speed</h3>
+        <p class="text-sm text-slate-600 leading-relaxed">
+          Because there is no network upload or download queue, large multi-page PDF documents merge and split in milliseconds using your device's local processor.
+        </p>
+      </div>
+      <div class="bg-white p-6 rounded-2xl border border-slate-200">
+        <h3 class="font-bold text-slate-900 mb-2">Works Even Offline</h3>
+        <p class="text-sm text-slate-600 leading-relaxed">
+          Once the page loads, you can disconnect your internet and continue merging or splitting PDFs seamlessly—proving 100% client-side execution.
+        </p>
+      </div>
+    </section>
+
+    <!-- FAQ Section for Search Traffic & AdSense Approval -->
+    <section class="bg-white rounded-2xl border border-slate-200 p-6 sm:p-8 mb-8">
+      <h2 class="text-xl font-bold text-slate-900 mb-5">Frequently Asked Questions</h2>
+      <div class="space-y-4 text-sm">
+        <div>
+          <h3 class="font-semibold text-slate-800">Are my PDF files really kept private?</h3>
+          <p class="text-slate-600 mt-1">Yes. All PDF operations use client-side JavaScript (`pdf-lib`) inside your browser tab. You can verify this by opening your browser's Network tab—zero file data is transmitted over the internet.</p>
+        </div>
+        <div class="border-t border-slate-100 pt-4">
+          <h3 class="font-semibold text-slate-800">Is there a limit on file size or number of pages?</h3>
+          <p class="text-slate-600 mt-1">There are no artificial server limits. You can process as many files as your device's available RAM comfortably supports.</p>
+        </div>
+      </div>
+    </section>
+
+  </main>
+
+  <!-- Toast Notification Container -->
+  <div id="toast-container" class="fixed bottom-5 right-5 z-50 flex flex-col gap-2 max-w-sm w-full pointer-events-none px-4 sm:px-0"></div>
+
+  <!-- Footer -->
+  <!-- Footer -->
+  <footer class="bg-white border-t border-slate-200 py-6 text-center text-xs text-slate-500">
+    <div class="max-w-5xl mx-auto px-4 flex flex-col sm:flex-row items-center justify-between gap-3">
+      <p>&copy; <span id="current-year"></span> DocuCon PDF Studio. 100% Client-Side Privacy Tool.</p>
+      <div class="flex items-center gap-4">
+        <a href="privacy.html" class="hover:text-indigo-600 transition">Privacy Policy</a>
+        <a href="terms.html" class="hover:text-indigo-600 transition">Terms of Service</a>
+        <span class="text-emerald-600 font-medium hidden sm:inline">&bull; Zero-Upload Active</span>
+      </div>
+    </div>
+  </footer>
+
+  <!-- Core App Logic -->
+  <script src="js/app.js"></script>
+  <script src="js/merge.js"></script>
+  <script src="js/split.js"></script>
+  <script src="js/img2pdf.js"></script>
+</body>
+</html>

@@ -1,0 +1,4 @@
+User-agent: *
+Allow: /
+
+Sitemap: https://docucon.vercel.app/sitemap.xml
