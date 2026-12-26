@@ -3,15 +3,15 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>DocuCon — 100% Private Browser PDF Studio | Merge, Split & Convert Offline</title>
-  <meta name="description" content="Merge PDFs, split pages, and convert images to PDF 100% inside your browser. Zero file uploads, instant speed, and complete privacy." />
-  <meta name="keywords" content="merge pdf offline, browser pdf editor, no upload pdf tool, images to pdf, split pdf private, docucon" />
+  <title>DocuCon — 100% Private Browser PDF & Document Studio | Merge, Split & Compress Offline</title>
+  <meta name="description" content="Merge PDFs, split pages, convert images to PDF, and compress PDF, DOCX, PPTX, XLSX, and image files 100% inside your browser. Zero file uploads, instant speed, and complete privacy." />
+  <meta name="keywords" content="merge pdf offline, browser pdf editor, no upload pdf tool, images to pdf, split pdf private, compress pdf offline, document size reducer, docucon" />
   <meta name="robots" content="index, follow" />
   <meta name="google-site-verification" content="szzTBA9M0spYxRvIigqb-b7YgYgmaeRI4sXEee-g7PA" />
-
+  
   <!-- Open Graph for Social Sharing -->
-  <meta property="og:title" content="DocuCon — Privacy-First Browser PDF Studio" />
-  <meta property="og:description" content="Your files never leave your device. Merge, split, and convert PDFs instantly in your browser." />
+  <meta property="og:title" content="DocuCon — Privacy-First Browser PDF & Document Studio" />
+  <meta property="og:description" content="Your files never leave your device. Merge, split, convert, and compress documents instantly in your browser." />
   <meta property="og:type" content="website" />
 
   <!-- Tailwind CSS CDN -->
@@ -19,6 +19,12 @@
 
   <!-- pdf-lib CDN (Client-Side PDF Engine) -->
   <script src="https://unpkg.com/pdf-lib@1.17.1/dist/pdf-lib.min.js"></script>
+
+  <!-- PDF.js CDN (Client-Side PDF Rendering for Compression) -->
+  <script src="https://cdnjs.cloudflare.com/ajax/libs/pdf.js/3.11.174/pdf.min.js"></script>
+
+  <!-- JSZip CDN (Client-Side DOCX/PPTX/XLSX & ZIP Compression) -->
+  <script src="https://cdnjs.cloudflare.com/ajax/libs/jszip/3.10.1/jszip.min.js"></script>
 
   <!-- Custom Styles -->
   <link rel="stylesheet" href="css/style.css" />
@@ -69,7 +75,7 @@
     </div>
 
     <!-- Tool Navigation Tabs -->
-    <nav aria-label="PDF Tools" class="grid grid-cols-3 gap-2 sm:gap-4 max-w-2xl mx-auto mb-6 bg-slate-200/70 p-1.5 rounded-2xl">
+    <nav aria-label="PDF Tools" class="grid grid-cols-2 sm:grid-cols-4 gap-2 sm:gap-3 max-w-3xl mx-auto mb-6 bg-slate-200/70 p-1.5 rounded-2xl">
       <button type="button" data-tab="merge" class="tab-btn active flex items-center justify-center gap-2 py-2.5 px-3 rounded-xl text-xs sm:text-sm font-semibold transition cursor-pointer">
         <svg class="w-4 h-4 shrink-0" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
           <path stroke-linecap="round" stroke-linejoin="round" d="M8 7v8a2 2 0 002 2h6M8 7V5a2 2 0 012-2h4.586a1 1 0 01.707.293l4.414 4.414a1 1 0 01.293.707V15a2 2 0 01-2 2h-2M8 7H6a2 2 0 00-2 2v10a2 2 0 002 2h8a2 2 0 002-2v-2" />
@@ -79,7 +85,7 @@
 
       <button type="button" data-tab="split" class="tab-btn flex items-center justify-center gap-2 py-2.5 px-3 rounded-xl text-xs sm:text-sm font-semibold transition cursor-pointer">
         <svg class="w-4 h-4 shrink-0" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
-          <path stroke-linecap="round" stroke-linejoin="round" d="M14.121 14.121L19 19m-7-7l7-7m-7 7l-2.879 2.879M12 12L9.121 9.121m0 5.758a3 3 0 10-4.243 4.243 3 3 0 004.243-4.243zm0-5.758a3 3 0 10-4.243-4.243 3 3 0 004.243 4.243z" />
+          <path stroke-linecap="round" stroke-linejoin="round" d="M14.121 14.121L19 19m-7-7l7-7m-7 7l-2.879 2.879M12 12L9.121 9.121m0 5.758a3 3 0 10-4.243 4.243 3 3 0 004.243-4.243zm0-5.758a3 3 0 10-4.243 4.243 3 3 0 004.243-4.243z" />
         </svg>
         <span>Split / Extract</span>
       </button>
@@ -89,6 +95,13 @@
           <path stroke-linecap="round" stroke-linejoin="round" d="M4 16l4.586-4.586a2 2 0 012.828 0L16 16m-2-2l1.586-1.586a2 2 0 012.828 0L20 14m-6-6h.01M6 20h12a2 2 0 002-2V6a2 2 0 00-2-2H6a2 2 0 00-2 2v12a2 2 0 002 2z" />
         </svg>
         <span>Images to PDF</span>
+      </button>
+
+      <button type="button" data-tab="compress" class="tab-btn flex items-center justify-center gap-2 py-2.5 px-3 rounded-xl text-xs sm:text-sm font-semibold transition cursor-pointer">
+        <svg class="w-4 h-4 shrink-0" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+          <path stroke-linecap="round" stroke-linejoin="round" d="M19 14l-7 7m0 0l-7-7m7 7V3" />
+        </svg>
+        <span>Size Reducer</span>
       </button>
     </nav>
 
@@ -226,6 +239,127 @@
         </div>
       </section>
 
+      <!-- ==================== PANEL 4: UNIVERSAL SIZE REDUCER ==================== -->
+      <section id="panel-compress" class="tool-panel hidden">
+        <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-2 mb-5">
+          <div>
+            <h2 class="text-xl font-bold text-slate-900">Universal Document Size Reducer</h2>
+            <p class="text-sm text-slate-500">Compress PDF, Word (.docx), PowerPoint (.pptx), Excel (.xlsx), Images, or any document file directly in your browser.</p>
+          </div>
+          <span class="text-xs font-medium bg-indigo-50 text-indigo-700 px-2.5 py-1 rounded-md self-start">Local Memory Mode</span>
+        </div>
+
+        <!-- Dropzone -->
+        <div id="compress-dropzone" class="dropzone border-2 border-dashed border-slate-300 rounded-xl p-8 text-center hover:border-indigo-500 hover:bg-indigo-50/40 transition cursor-pointer">
+          <input type="file" id="compress-input" class="hidden" />
+          <div class="w-12 h-12 rounded-full bg-indigo-100 text-indigo-600 flex items-center justify-center mx-auto mb-3">
+            <svg class="w-6 h-6" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+              <path stroke-linecap="round" stroke-linejoin="round" d="M7 16V4m0 0L3 8m4-4l4 4m6 0v12m0 0l4-4m-4 4l-4-4" />
+            </svg>
+          </div>
+          <p class="font-semibold text-slate-800">Click to select any document or drag & drop here</p>
+          <p class="text-xs text-slate-400 mt-1">PDF, DOCX, PPTX, XLSX, JPG, PNG, WebP, TXT, CSV & more • Zero Upload</p>
+        </div>
+
+        <!-- Workspace (Populated by compress.js) -->
+        <div id="compress-workspace" class="mt-6 hidden space-y-5">
+          <div id="compress-file-info" class="p-4 bg-slate-50 border border-slate-200 rounded-xl flex items-center justify-between gap-3"></div>
+
+          <!-- Compression Strength Preset -->
+          <div>
+            <p class="text-xs font-semibold text-slate-700 uppercase tracking-wide mb-2">Compression Level</p>
+            <div id="compress-level-group" class="grid grid-cols-3 gap-2 sm:gap-3">
+              <button type="button" data-level="light" class="py-2.5 px-3 rounded-xl border border-slate-200 bg-white text-slate-700 text-left transition cursor-pointer">
+                <span class="block text-xs sm:text-sm font-bold">Light</span>
+                <span class="block text-[11px] opacity-75">High clarity</span>
+              </button>
+              <button type="button" data-level="balanced" class="py-2.5 px-3 rounded-xl border border-indigo-600 bg-indigo-50 text-indigo-700 text-left transition cursor-pointer">
+                <span class="block text-xs sm:text-sm font-bold">Balanced</span>
+                <span class="block text-[11px] opacity-75">Recommended</span>
+              </button>
+              <button type="button" data-level="extreme" class="py-2.5 px-3 rounded-xl border border-slate-200 bg-white text-slate-700 text-left transition cursor-pointer">
+                <span class="block text-xs sm:text-sm font-bold">Extreme</span>
+                <span class="block text-[11px] opacity-75">Smallest size</span>
+              </button>
+            </div>
+          </div>
+
+          <!-- PDF-Specific Options -->
+          <div id="compress-pdf-options" class="hidden p-3.5 bg-slate-50 border border-slate-200 rounded-xl space-y-1.5">
+            <label for="compress-pdf-mode" class="block text-xs font-semibold text-slate-700">PDF Compression Mode</label>
+            <select id="compress-pdf-mode" class="w-full sm:w-auto text-xs sm:text-sm bg-white border border-slate-300 rounded-lg px-3 py-2 focus:outline-none focus:ring-2 focus:ring-indigo-500">
+              <option value="smart">Smart Visual Compress (Best for scanned / heavy PDFs)</option>
+              <option value="lossless">Lossless Clean (Keep selectable text sharp)</option>
+            </select>
+            <p class="text-[11px] text-slate-500">Smart mode renders pages into optimized JPEGs to shrink large PDFs drastically (selectable text becomes image).</p>
+          </div>
+
+          <!-- Image-Specific Options -->
+          <div id="compress-img-options" class="hidden p-3.5 bg-slate-50 border border-slate-200 rounded-xl space-y-1.5">
+            <label for="compress-img-format" class="block text-xs font-semibold text-slate-700">Output Format</label>
+            <select id="compress-img-format" class="w-full sm:w-auto text-xs sm:text-sm bg-white border border-slate-300 rounded-lg px-3 py-2 focus:outline-none focus:ring-2 focus:ring-indigo-500">
+              <option value="auto">Smart / Auto (Best Reduction)</option>
+              <option value="image/jpeg">Convert to JPEG (.jpg)</option>
+              <option value="image/webp">Convert to WebP (.webp — Smallest)</option>
+              <option value="keep">Keep Original Format</option>
+            </select>
+            <p class="text-[11px] text-slate-500">Auto mode converts PNG to JPEG when Extreme or Target KB is set for maximum size drop.</p>
+          </div>
+
+          <!-- Office Docs Note -->
+          <div id="compress-office-note" class="hidden p-3.5 bg-blue-50 border border-blue-200 rounded-xl text-xs text-blue-800">
+            <strong>Safe Office Compression:</strong> Optimizes heavy images inside your DOCX/PPTX/XLSX and repacks with level-9 DEFLATE. Your text, tables, formulas, and slide layouts stay 100% intact.
+          </div>
+
+          <!-- Other Formats Note -->
+          <div id="compress-other-note" class="hidden p-3.5 bg-slate-100 border border-slate-200 rounded-xl text-xs text-slate-700">
+            <strong>Archive Compression:</strong> This file format will be packaged into a maximum-compression <code>.zip</code> archive locally in your browser.
+          </div>
+
+          <!-- Optional Exact Target Size (PDF Smart & Image) -->
+          <div id="compress-target-wrap" class="p-3.5 bg-slate-50 border border-slate-200 rounded-xl space-y-2">
+            <div class="flex flex-wrap items-center justify-between gap-2">
+              <label for="compress-target-kb" class="text-xs font-semibold text-slate-700">Optional Target Max Size (KB)</label>
+              <span class="text-[11px] text-slate-400">Overrides preset strength</span>
+            </div>
+            <div class="flex flex-wrap items-center gap-2">
+              <input type="number" id="compress-target-kb" min="10" step="10" placeholder="e.g., 200" class="w-32 px-3 py-1.5 text-sm bg-white border border-slate-300 rounded-lg focus:outline-none focus:ring-2 focus:ring-indigo-500" />
+              <div id="compress-preset-chips" class="flex flex-wrap items-center gap-1.5">
+                <button type="button" data-kb="100" class="text-[11px] font-semibold px-2.5 py-1 rounded-md bg-white border border-slate-300 hover:border-indigo-500 hover:text-indigo-600 cursor-pointer">100 KB</button>
+                <button type="button" data-kb="200" class="text-[11px] font-semibold px-2.5 py-1 rounded-md bg-white border border-slate-300 hover:border-indigo-500 hover:text-indigo-600 cursor-pointer">200 KB</button>
+                <button type="button" data-kb="500" class="text-[11px] font-semibold px-2.5 py-1 rounded-md bg-white border border-slate-300 hover:border-indigo-500 hover:text-indigo-600 cursor-pointer">500 KB</button>
+                <button type="button" data-kb="1024" class="text-[11px] font-semibold px-2.5 py-1 rounded-md bg-white border border-slate-300 hover:border-indigo-500 hover:text-indigo-600 cursor-pointer">1 MB</button>
+                <button type="button" data-kb="" class="text-[11px] font-medium px-2 py-1 text-slate-500 hover:text-rose-600 cursor-pointer">Clear</button>
+              </div>
+            </div>
+          </div>
+
+          <!-- Progress Bar -->
+          <div id="compress-progress-wrap" class="hidden space-y-1.5">
+            <div class="flex items-center justify-between text-xs font-medium text-slate-600">
+              <span id="compress-progress-label">Preparing...</span>
+              <span id="compress-progress-percent">0%</span>
+            </div>
+            <div class="w-full h-2.5 bg-slate-200 rounded-full overflow-hidden">
+              <div id="compress-progress-bar" class="h-full bg-indigo-600 transition-all duration-200" style="width: 0%;"></div>
+            </div>
+          </div>
+
+          <!-- Result Comparison Card -->
+          <div id="compress-result-box" class="hidden"></div>
+
+          <!-- Actions -->
+          <div class="pt-3 border-t border-slate-100 flex flex-wrap items-center justify-between gap-3">
+            <button type="button" id="compress-reset-btn" class="text-sm text-slate-500 hover:text-rose-600 font-medium px-3 py-2 cursor-pointer">
+              Choose Another File
+            </button>
+            <button type="button" id="compress-submit-btn" class="bg-indigo-600 hover:bg-indigo-700 text-white font-semibold text-sm px-6 py-3 rounded-xl shadow-sm transition cursor-pointer">
+              Reduce File Size
+            </button>
+          </div>
+        </div>
+      </section>
+
     </div>
 
     <!-- AdSense-Safe Bottom Content Slot -->
@@ -244,13 +378,13 @@
       <div class="bg-white p-6 rounded-2xl border border-slate-200">
         <h3 class="font-bold text-slate-900 mb-2">Instant Processing Speed</h3>
         <p class="text-sm text-slate-600 leading-relaxed">
-          Because there is no network upload or download queue, large multi-page PDF documents merge and split in milliseconds using your device's local processor.
+          Because there is no network upload or download queue, large multi-page PDF documents merge, split, and compress quickly using your device's local processor.
         </p>
       </div>
       <div class="bg-white p-6 rounded-2xl border border-slate-200">
         <h3 class="font-bold text-slate-900 mb-2">Works Even Offline</h3>
         <p class="text-sm text-slate-600 leading-relaxed">
-          Once the page loads, you can disconnect your internet and continue merging or splitting PDFs seamlessly—proving 100% client-side execution.
+          Once the page loads, you can disconnect your internet and continue merging, splitting, or compressing documents seamlessly—proving 100% client-side execution.
         </p>
       </div>
     </section>
@@ -261,7 +395,7 @@
       <div class="space-y-4 text-sm">
         <div>
           <h3 class="font-semibold text-slate-800">Are my PDF files really kept private?</h3>
-          <p class="text-slate-600 mt-1">Yes. All PDF operations use client-side JavaScript (`pdf-lib`) inside your browser tab. You can verify this by opening your browser's Network tab—zero file data is transmitted over the internet.</p>
+          <p class="text-slate-600 mt-1">Yes. All document operations use client-side JavaScript (<code>pdf-lib</code>, <code>PDF.js</code>, and <code>JSZip</code>) inside your browser tab. You can verify this by opening your browser's Network tab—zero file data is transmitted over the internet.</p>
         </div>
         <div class="border-t border-slate-100 pt-4">
           <h3 class="font-semibold text-slate-800">Is there a limit on file size or number of pages?</h3>
@@ -275,7 +409,6 @@
   <!-- Toast Notification Container -->
   <div id="toast-container" class="fixed bottom-5 right-5 z-50 flex flex-col gap-2 max-w-sm w-full pointer-events-none px-4 sm:px-0"></div>
 
-  <!-- Footer -->
   <!-- Footer -->
   <footer class="bg-white border-t border-slate-200 py-6 text-center text-xs text-slate-500">
     <div class="max-w-5xl mx-auto px-4 flex flex-col sm:flex-row items-center justify-between gap-3">
@@ -293,5 +426,6 @@
   <script src="js/merge.js"></script>
   <script src="js/split.js"></script>
   <script src="js/img2pdf.js"></script>
+  <script src="js/compress.js"></script>
 </body>
 </html>
