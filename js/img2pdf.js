@@ -1,6 +1,6 @@
 /**
  * DocuCon Feature Module: Images to PDF Converter
- * Fast, non-blocking 3-tier PDF generation using native Canvas encoding for heavy PNG/WebP files.
+ * Fast, non-blocking 3-tier PDF generation with safe PNG fallback.
  */
 
 document.addEventListener("DOMContentLoaded", () => {
@@ -16,13 +16,13 @@ document.addEventListener("DOMContentLoaded", () => {
 
   submitBtn.textContent = "Create PDF & Choose Size";
 
-  // Above 350 KB, PNGs are fast-encoded via native browser Canvas to avoid pdf-lib embedPng() tab freezes
+  // Above 350 KB, PNGs are fast-encoded via native browser Canvas to avoid pdf-lib embedPng() hangs
   const SAFE_RAW_PNG_LIMIT = 350 * 1024;
 
   let imageQueue = [];
 
   function handleImagesAdded(files) {
-    const { showToast } = window.DocuConUtils;
+    const utils = window.DocuConUtils;
     const allowedTypes = ["image/jpeg", "image/jpg", "image/png", "image/webp"];
 
     const validImages = files.filter(
@@ -32,12 +32,12 @@ document.addEventListener("DOMContentLoaded", () => {
     );
 
     if (validImages.length === 0) {
-      showToast("Please select JPG, PNG, or WebP images only.", "error");
+      utils.showToast("Please select JPG, PNG, or WebP images only.", "error");
       return;
     }
 
     if (validImages.length < files.length) {
-      showToast("Skipped unsupported files. Only JPG, PNG, and WebP were added.", "info");
+      utils.showToast("Skipped unsupported files. Only JPG, PNG, and WebP were added.", "info");
     }
 
     for (const file of validImages) {
@@ -52,14 +52,14 @@ document.addEventListener("DOMContentLoaded", () => {
     }
 
     renderImageGrid();
-    showToast(
+    utils.showToast(
       `Added ${validImages.length} ${validImages.length === 1 ? "image" : "images"}.`,
       "success"
     );
   }
 
   function renderImageGrid() {
-    const { formatBytes, escapeHtml } = window.DocuConUtils;
+    const utils = window.DocuConUtils;
 
     if (imageQueue.length === 0) {
       previewListEl.innerHTML = "";
@@ -93,17 +93,17 @@ document.addEventListener("DOMContentLoaded", () => {
             <div class="aspect-[4/3] bg-slate-200/60 overflow-hidden flex items-center justify-center">
               <img
                 src="${item.previewUrl}"
-                alt="${escapeHtml(item.name)}"
+                alt="${utils.escapeHtml(item.name)}"
                 class="w-full h-full object-cover"
               />
             </div>
 
             <div class="p-2.5 flex items-center justify-between gap-1 bg-white border-t border-slate-100">
               <div class="min-w-0">
-                <p class="text-xs font-semibold text-slate-800 truncate" title="${escapeHtml(item.name)}">
-                  ${escapeHtml(item.name)}
+                <p class="text-xs font-semibold text-slate-800 truncate" title="${utils.escapeHtml(item.name)}">
+                  ${utils.escapeHtml(item.name)}
                 </p>
-                <p class="text-[11px] text-slate-400">${formatBytes(item.size)}</p>
+                <p class="text-[11px] text-slate-400">${utils.formatBytes(item.size)}</p>
               </div>
 
               <div class="flex items-center gap-1 shrink-0">
@@ -200,8 +200,11 @@ document.addEventListener("DOMContentLoaded", () => {
   }
 
   async function buildImagesPdf(snapshot, pageMode, tier, onProgress, isCancelled) {
+    if (!window.PDFLib) {
+      throw new Error("PDF library failed to load. Refresh while online.");
+    }
     const { PDFDocument } = window.PDFLib;
-    const { loadImageFromBlob, encodeImageToBytes, yieldToUI } = window.DocuConUtils;
+    const utils = window.DocuConUtils;
 
     const presets = {
       best: { maxDim: 3840, quality: 0.94 },
@@ -228,7 +231,7 @@ document.addEventListener("DOMContentLoaded", () => {
         /\.jpe?g$/i.test(item.name);
       const isPng = item.type === "image/png" || /\.png$/i.test(item.name);
 
-      let embeddedImage;
+      let embeddedImage = null;
       let refW;
       let refH;
 
@@ -238,17 +241,23 @@ document.addEventListener("DOMContentLoaded", () => {
         refW = embeddedImage.width;
         refH = embeddedImage.height;
       } else if (tier === "best" && isPng && item.file.size < SAFE_RAW_PNG_LIMIT) {
-        const origBytes = new Uint8Array(await item.file.arrayBuffer());
-        embeddedImage = await pdfDoc.embedPng(origBytes);
-        refW = embeddedImage.width;
-        refH = embeddedImage.height;
-      } else {
-        // Fast native Canvas encoding (white-backed JPEG) prevents pure-JS embedPng() hangs
-        const img = await loadImageFromBlob(item.file);
+        try {
+          const origBytes = new Uint8Array(await item.file.arrayBuffer());
+          embeddedImage = await pdfDoc.embedPng(origBytes);
+          refW = embeddedImage.width;
+          refH = embeddedImage.height;
+        } catch (pngErr) {
+          console.warn("Falling back to Canvas JPEG for PNG:", item.name, pngErr);
+          embeddedImage = null;
+        }
+      }
+
+      if (!embeddedImage) {
+        const img = await utils.loadImageFromBlob(item.file);
         refW = img.naturalWidth;
         refH = img.naturalHeight;
 
-        const jpgBytes = await encodeImageToBytes(img, {
+        const jpgBytes = await utils.encodeImageToBytes(img, {
           maxDim: cfg.maxDim,
           quality: cfg.quality,
           mime: "image/jpeg",
@@ -258,15 +267,19 @@ document.addEventListener("DOMContentLoaded", () => {
           const origBytes = new Uint8Array(await item.file.arrayBuffer());
           embeddedImage = await pdfDoc.embedJpg(origBytes);
         } else if (isPng && item.file.size < SAFE_RAW_PNG_LIMIT && jpgBytes.length >= item.file.size) {
-          const origBytes = new Uint8Array(await item.file.arrayBuffer());
-          embeddedImage = await pdfDoc.embedPng(origBytes);
+          try {
+            const origBytes = new Uint8Array(await item.file.arrayBuffer());
+            embeddedImage = await pdfDoc.embedPng(origBytes);
+          } catch {
+            embeddedImage = await pdfDoc.embedJpg(jpgBytes);
+          }
         } else {
           embeddedImage = await pdfDoc.embedJpg(jpgBytes);
         }
       }
 
       addImagePage(pdfDoc, embeddedImage, refW, refH, pageMode);
-      await yieldToUI(15);
+      await utils.yieldToUI(20);
     }
 
     if (isCancelled && isCancelled()) return null;

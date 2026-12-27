@@ -1,7 +1,7 @@
 /**
  * DocuCon Core UI & Shared Utilities
- * Provides tab switching, drag-and-drop, toast alerts, PDF/image helpers,
- * and a non-blocking 3-tier Download Quality & Size Picker Modal.
+ * All internal cross-calls use `Utils.*` instead of `this.*` so destructuring
+ * (e.g., `const { showToast } = window.DocuConUtils`) never throws TypeErrors.
  */
 
 document.addEventListener("DOMContentLoaded", () => {
@@ -28,9 +28,9 @@ document.addEventListener("DOMContentLoaded", () => {
   });
 });
 
-window.DocuConUtils = {
+const Utils = {
   /**
-   * Yields execution back to the browser so modals and progress bars always paint smoothly
+   * Yields back to the browser event loop so UI, modals, and progress bars always stay responsive
    */
   yieldToUI(ms = 25) {
     return new Promise((resolve) => setTimeout(resolve, ms));
@@ -72,7 +72,7 @@ window.DocuConUtils = {
     const toast = document.createElement("div");
     toast.className = `${colors[type] || colors.info} pointer-events-auto px-4 py-3 rounded-xl shadow-lg text-sm font-medium flex items-center justify-between gap-3 transition-all duration-300 opacity-0 translate-y-2`;
     toast.innerHTML = `
-      <span>${this.escapeHtml(message)}</span>
+      <span>${Utils.escapeHtml(message)}</span>
       <button type="button" class="text-white/80 hover:text-white text-xs font-bold cursor-pointer">&times;</button>
     `;
 
@@ -188,7 +188,7 @@ window.DocuConUtils = {
     }
 
     ctx.drawImage(img, 0, 0, canvas.width, canvas.height);
-    const blob = await this.canvasToBlob(canvas, mime, quality);
+    const blob = await Utils.canvasToBlob(canvas, mime, quality);
     const bytes = new Uint8Array(await blob.arrayBuffer());
 
     canvas.width = 0;
@@ -208,7 +208,7 @@ window.DocuConUtils = {
     if (!window.pdfjsLib || !window.PDFLib) {
       throw new Error("PDF engine not loaded. Refresh while online.");
     }
-    this.ensurePdfJsWorker();
+    Utils.ensurePdfJsWorker();
     const { PDFDocument } = window.PDFLib;
     let srcPdf = null;
 
@@ -250,7 +250,7 @@ window.DocuConUtils = {
 
         await page.render({ canvasContext: ctx, viewport: renderViewport }).promise;
 
-        const jpgBlob = await this.canvasToBlob(canvas, "image/jpeg", quality);
+        const jpgBlob = await Utils.canvasToBlob(canvas, "image/jpeg", quality);
         const jpgBytes = new Uint8Array(await jpgBlob.arrayBuffer());
 
         canvas.width = 0;
@@ -265,7 +265,7 @@ window.DocuConUtils = {
           height: origViewport.height,
         });
 
-        await this.yieldToUI(15);
+        await Utils.yieldToUI(20);
       }
 
       if (isCancelled && isCancelled()) return null;
@@ -282,8 +282,7 @@ window.DocuConUtils = {
   },
 
   /**
-   * Opens the reusable Download Quality & Size Picker Modal.
-   * Always paints immediately before calculating sizes in background steps.
+   * Reusable Download Quality & Size Picker Modal
    */
   openDownloadOptionsModal({ title, subtitle, note, variants }) {
     const existing = document.getElementById("docucon-download-modal");
@@ -292,8 +291,8 @@ window.DocuConUtils = {
     const prevOverflow = document.body.style.overflow;
     document.body.style.overflow = "hidden";
 
-    const esc = (s) => this.escapeHtml(s);
-    const fmt = (b) => this.formatBytes(b);
+    const esc = (s) => Utils.escapeHtml(s);
+    const fmt = (b) => Utils.formatBytes(b);
 
     let cancelled = false;
     let selectedId = null;
@@ -358,6 +357,8 @@ window.DocuConUtils = {
                 <div id="dc-prog-bar-${esc(v.id)}" class="h-full bg-indigo-600 transition-all duration-150" style="width: 0%;"></div>
               </div>
             </div>
+
+            <p id="dc-err-${esc(v.id)}" class="hidden text-[11px] text-rose-600 mt-2 bg-rose-50 border border-rose-100 rounded-lg px-2.5 py-1.5 break-words"></p>
 
             ${
               v.autoRun === false
@@ -509,11 +510,13 @@ window.DocuConUtils = {
       s.status = "running";
       const sizeEl = overlay.querySelector(`#dc-size-${v.id}`);
       const statusEl = overlay.querySelector(`#dc-status-${v.id}`);
+      const errEl = overlay.querySelector(`#dc-err-${v.id}`);
       const progWrap = overlay.querySelector(`#dc-prog-wrap-${v.id}`);
       const progBar = overlay.querySelector(`#dc-prog-bar-${v.id}`);
       const calcBtn = overlay.querySelector(`#dc-calc-btn-${v.id}`);
 
       if (calcBtn) calcBtn.classList.add("hidden");
+      if (errEl) errEl.classList.add("hidden");
       if (progWrap) progWrap.classList.remove("hidden");
       if (progBar) progBar.style.width = "8%";
       if (sizeEl) {
@@ -522,7 +525,7 @@ window.DocuConUtils = {
       }
       if (statusEl) statusEl.textContent = "Calculating";
 
-      await this.yieldToUI(20);
+      await Utils.yieldToUI(25);
       if (cancelled) return;
 
       try {
@@ -569,13 +572,17 @@ window.DocuConUtils = {
         if (cancelled) return;
         console.error(`Variant "${v.id}" failed:`, err);
         s.status = "error";
-        s.errorMsg = err?.message || "Failed";
+        s.errorMsg = err?.message || "Processing failed";
         if (progWrap) progWrap.classList.add("hidden");
         if (sizeEl) {
           sizeEl.textContent = "Failed";
           sizeEl.className = "text-sm font-bold text-rose-600";
         }
         if (statusEl) statusEl.textContent = "Unavailable";
+        if (errEl) {
+          errEl.textContent = s.errorMsg;
+          errEl.classList.remove("hidden");
+        }
         updateDownloadBtn();
       }
     }
@@ -623,7 +630,7 @@ window.DocuConUtils = {
       if (calcBtn) {
         calcBtn.addEventListener("click", (e) => {
           e.stopPropagation();
-          runVariant.call(this, v);
+          runVariant(v);
         });
       }
     });
@@ -633,20 +640,22 @@ window.DocuConUtils = {
       const s = chosen ? state[chosen.id] : null;
       if (!chosen || !s || !s.bytes) return;
 
-      this.downloadBlob(s.bytes, chosen.filename, chosen.mimeType || "application/pdf");
-      this.showToast(`Downloaded ${chosen.shortLabel || chosen.label} (${fmt(s.bytes.length)})!`, "success");
+      Utils.downloadBlob(s.bytes, chosen.filename, chosen.mimeType || "application/pdf");
+      Utils.showToast(`Downloaded ${chosen.shortLabel || chosen.label} (${fmt(s.bytes.length)})!`, "success");
     });
 
-    // Wait 60ms so the modal ALWAYS paints visibly before running any heavy work
+    // Wait 60ms so the modal ALWAYS paints visibly before heavy work starts
     (async () => {
-      await this.yieldToUI(60);
+      await Utils.yieldToUI(60);
       for (const v of variants) {
         if (cancelled) break;
         if (v.autoRun !== false) {
-          await runVariant.call(this, v);
-          await this.yieldToUI(30);
+          await runVariant(v);
+          await Utils.yieldToUI(30);
         }
       }
     })();
   },
 };
+
+window.DocuConUtils = Utils;

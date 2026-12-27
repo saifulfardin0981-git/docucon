@@ -1,6 +1,6 @@
 /**
  * DocuCon Feature Module: Merge Multiple PDFs
- * Merges PDFs locally and opens a 3-tier quality & file size picker before download.
+ * Merges PDFs locally with UI yields and fast saving, then opens the quality/size picker.
  */
 
 document.addEventListener("DOMContentLoaded", () => {
@@ -13,7 +13,6 @@ document.addEventListener("DOMContentLoaded", () => {
 
   if (!dropzoneEl || !inputEl) return;
 
-  // Update button label cleanly without editing index.html
   const submitLabelSpan = submitBtn.querySelector("span");
   if (submitLabelSpan) {
     submitLabelSpan.textContent = "Merge PDF & Choose Size";
@@ -22,8 +21,8 @@ document.addEventListener("DOMContentLoaded", () => {
   let mergeQueue = [];
 
   async function handleFilesAdded(files) {
+    const utils = window.DocuConUtils;
     const { PDFDocument } = window.PDFLib;
-    const { showToast } = window.DocuConUtils;
 
     const pdfFiles = files.filter(
       (file) =>
@@ -32,12 +31,12 @@ document.addEventListener("DOMContentLoaded", () => {
     );
 
     if (pdfFiles.length === 0) {
-      showToast("Please select valid PDF (.pdf) files only.", "error");
+      utils.showToast("Please select valid PDF (.pdf) files only.", "error");
       return;
     }
 
     if (pdfFiles.length < files.length) {
-      showToast("Skipped non-PDF files. Only PDFs were added.", "info");
+      utils.showToast("Skipped non-PDF files. Only PDFs were added.", "info");
     }
 
     let addedCount = 0;
@@ -58,9 +57,10 @@ document.addEventListener("DOMContentLoaded", () => {
         });
 
         addedCount++;
+        await utils.yieldToUI(10);
       } catch (err) {
         console.error(`Failed to load ${file.name}:`, err);
-        showToast(
+        utils.showToast(
           `Could not read "${file.name}". It may be password-protected or corrupted.`,
           "error"
         );
@@ -69,7 +69,7 @@ document.addEventListener("DOMContentLoaded", () => {
 
     if (addedCount > 0) {
       renderQueue();
-      showToast(
+      utils.showToast(
         `Added ${addedCount} PDF ${addedCount === 1 ? "file" : "files"}.`,
         "success"
       );
@@ -77,7 +77,7 @@ document.addEventListener("DOMContentLoaded", () => {
   }
 
   function renderQueue() {
-    const { formatBytes, escapeHtml } = window.DocuConUtils;
+    const utils = window.DocuConUtils;
 
     if (mergeQueue.length === 0) {
       fileListEl.innerHTML = "";
@@ -110,11 +110,11 @@ document.addEventListener("DOMContentLoaded", () => {
                 ${index + 1}
               </span>
               <div class="min-w-0">
-                <p class="text-sm font-semibold text-slate-800 truncate" title="${escapeHtml(item.name)}">
-                  ${escapeHtml(item.name)}
+                <p class="text-sm font-semibold text-slate-800 truncate" title="${utils.escapeHtml(item.name)}">
+                  ${utils.escapeHtml(item.name)}
                 </p>
                 <p class="text-xs text-slate-500">
-                  ${formatBytes(item.size)} &bull; <span class="font-medium text-slate-700">${item.pageCount} ${item.pageCount === 1 ? "page" : "pages"}</span>
+                  ${utils.formatBytes(item.size)} &bull; <span class="font-medium text-slate-700">${item.pageCount} ${item.pageCount === 1 ? "page" : "pages"}</span>
                 </p>
               </div>
             </div>
@@ -193,17 +193,18 @@ document.addEventListener("DOMContentLoaded", () => {
   });
 
   submitBtn.addEventListener("click", async () => {
-    const { showToast, compressPdfBytes, openDownloadOptionsModal } = window.DocuConUtils;
+    const utils = window.DocuConUtils;
     const { PDFDocument } = window.PDFLib;
 
     if (mergeQueue.length < 2) {
-      showToast("Please add at least 2 PDF files to merge.", "error");
+      utils.showToast("Please add at least 2 PDF files to merge.", "error");
       return;
     }
 
     const originalHtml = submitBtn.innerHTML;
     submitBtn.disabled = true;
     submitBtn.innerHTML = `<span>Merging PDFs...</span>`;
+    await utils.yieldToUI(30);
 
     try {
       const mergedPdf = await PDFDocument.create();
@@ -214,13 +215,14 @@ document.addEventListener("DOMContentLoaded", () => {
         const copiedPages = await mergedPdf.copyPages(srcPdf, srcPdf.getPageIndices());
         copiedPages.forEach((page) => mergedPdf.addPage(page));
         totalPages += srcPdf.getPageCount();
+        await utils.yieldToUI(10);
       }
 
-      const bestBytes = await mergedPdf.save({ useObjectStreams: true });
+      const bestBytes = await mergedPdf.save({ useObjectStreams: false });
       const timestamp = new Date().toISOString().slice(0, 10);
-      const autoCompress = totalPages <= 25 && Boolean(window.pdfjsLib);
+      const autoCompress = totalPages <= 15 && Boolean(window.pdfjsLib);
 
-      openDownloadOptionsModal({
+      utils.openDownloadOptionsModal({
         title: "Choose Merged PDF Quality & Size",
         subtitle: `${mergeQueue.length} files merged (${totalPages} ${totalPages === 1 ? "page" : "pages"}) — select your preferred file size.`,
         note: autoCompress
@@ -245,7 +247,7 @@ document.addEventListener("DOMContentLoaded", () => {
             filename: `DocuCon-Merged-Balanced-${timestamp}.pdf`,
             autoRun: autoCompress,
             build: ({ onProgress, isCancelled }) =>
-              compressPdfBytes(
+              utils.compressPdfBytes(
                 bestBytes,
                 { scale: 1.35, quality: 0.65, maxEdge: 2200 },
                 onProgress,
@@ -260,7 +262,7 @@ document.addEventListener("DOMContentLoaded", () => {
             filename: `DocuCon-Merged-Compressed-${timestamp}.pdf`,
             autoRun: autoCompress,
             build: ({ onProgress, isCancelled }) =>
-              compressPdfBytes(
+              utils.compressPdfBytes(
                 bestBytes,
                 { scale: 1.0, quality: 0.42, maxEdge: 1600 },
                 onProgress,
@@ -271,7 +273,7 @@ document.addEventListener("DOMContentLoaded", () => {
       });
     } catch (err) {
       console.error("Merge failed:", err);
-      showToast("An error occurred while merging your PDFs.", "error");
+      utils.showToast(err?.message || "An error occurred while merging your PDFs.", "error");
     } finally {
       submitBtn.disabled = false;
       submitBtn.innerHTML = originalHtml;

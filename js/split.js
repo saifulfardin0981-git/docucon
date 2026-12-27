@@ -1,6 +1,6 @@
 /**
  * DocuCon Feature Module: Split / Extract PDF Pages
- * Extracts requested pages locally and opens a 3-tier quality & size picker before download.
+ * Extracts requested pages locally with UI yields and opens the quality/size picker.
  */
 
 document.addEventListener("DOMContentLoaded", () => {
@@ -14,14 +14,13 @@ document.addEventListener("DOMContentLoaded", () => {
 
   if (!dropzoneEl || !inputEl) return;
 
-  // Update button label cleanly without editing index.html
   submitBtn.textContent = "Extract PDF & Choose Size";
 
   let currentPdf = null;
 
   async function handleFileSelected(files) {
+    const utils = window.DocuConUtils;
     const { PDFDocument } = window.PDFLib;
-    const { showToast, formatBytes, escapeHtml } = window.DocuConUtils;
 
     const pdfFiles = files.filter(
       (file) =>
@@ -30,12 +29,12 @@ document.addEventListener("DOMContentLoaded", () => {
     );
 
     if (pdfFiles.length === 0) {
-      showToast("Please select a valid PDF (.pdf) file.", "error");
+      utils.showToast("Please select a valid PDF (.pdf) file.", "error");
       return;
     }
 
     if (pdfFiles.length > 1) {
-      showToast("Split mode works on one PDF at a time. Loaded the first file.", "info");
+      utils.showToast("Split mode works on one PDF at a time. Loaded the first file.", "info");
     }
 
     const file = pdfFiles[0];
@@ -47,7 +46,7 @@ document.addEventListener("DOMContentLoaded", () => {
       const pageCount = pdfDoc.getPageCount();
 
       if (pageCount === 0) {
-        showToast("This PDF has 0 pages.", "error");
+        utils.showToast("This PDF has 0 pages.", "error");
         return;
       }
 
@@ -59,11 +58,11 @@ document.addEventListener("DOMContentLoaded", () => {
             PDF
           </div>
           <div class="min-w-0">
-            <p class="text-sm font-bold text-slate-900 truncate" title="${escapeHtml(file.name)}">
-              ${escapeHtml(file.name)}
+            <p class="text-sm font-bold text-slate-900 truncate" title="${utils.escapeHtml(file.name)}">
+              ${utils.escapeHtml(file.name)}
             </p>
             <p class="text-xs text-slate-500">
-              ${formatBytes(file.size)} &bull; <span class="font-semibold text-indigo-600">${pageCount} ${pageCount === 1 ? "Page" : "Pages"} Available</span>
+              ${utils.formatBytes(file.size)} &bull; <span class="font-semibold text-indigo-600">${pageCount} ${pageCount === 1 ? "Page" : "Pages"} Available</span>
             </p>
           </div>
         </div>
@@ -77,10 +76,10 @@ document.addEventListener("DOMContentLoaded", () => {
       rangeInputEl.value = pageCount === 1 ? "1" : "";
       rangeInputEl.focus();
 
-      showToast(`Loaded "${file.name}" (${pageCount} pages).`, "success");
+      utils.showToast(`Loaded "${file.name}" (${pageCount} pages).`, "success");
     } catch (err) {
       console.error("Failed to load PDF for splitting:", err);
-      showToast(
+      utils.showToast(
         `Could not read "${file.name}". It may be password-protected or corrupted.`,
         "error"
       );
@@ -164,11 +163,11 @@ document.addEventListener("DOMContentLoaded", () => {
   });
 
   submitBtn.addEventListener("click", async () => {
-    const { showToast, compressPdfBytes, openDownloadOptionsModal } = window.DocuConUtils;
+    const utils = window.DocuConUtils;
     const { PDFDocument } = window.PDFLib;
 
     if (!currentPdf) {
-      showToast("Please select a PDF file first.", "error");
+      utils.showToast("Please select a PDF file first.", "error");
       return;
     }
 
@@ -176,7 +175,7 @@ document.addEventListener("DOMContentLoaded", () => {
     try {
       pageIndices = parsePageRanges(rangeInputEl.value, currentPdf.pageCount);
     } catch (validationErr) {
-      showToast(validationErr.message, "error");
+      utils.showToast(validationErr.message, "error");
       rangeInputEl.focus();
       return;
     }
@@ -184,6 +183,7 @@ document.addEventListener("DOMContentLoaded", () => {
     const originalText = submitBtn.textContent;
     submitBtn.disabled = true;
     submitBtn.textContent = "Extracting Pages...";
+    await utils.yieldToUI(30);
 
     try {
       const srcPdf = await PDFDocument.load(currentPdf.bytes);
@@ -192,12 +192,12 @@ document.addEventListener("DOMContentLoaded", () => {
       const copiedPages = await extractedPdf.copyPages(srcPdf, pageIndices);
       copiedPages.forEach((page) => extractedPdf.addPage(page));
 
-      const bestBytes = await extractedPdf.save({ useObjectStreams: true });
+      const bestBytes = await extractedPdf.save({ useObjectStreams: false });
       const baseName = currentPdf.name.replace(/\.pdf$/i, "");
       const pageTotal = pageIndices.length;
-      const autoCompress = pageTotal <= 25 && Boolean(window.pdfjsLib);
+      const autoCompress = pageTotal <= 15 && Boolean(window.pdfjsLib);
 
-      openDownloadOptionsModal({
+      utils.openDownloadOptionsModal({
         title: "Choose Extracted PDF Quality & Size",
         subtitle: `Extracted ${pageTotal} ${pageTotal === 1 ? "page" : "pages"} — select the version you want to download.`,
         note: autoCompress
@@ -222,7 +222,7 @@ document.addEventListener("DOMContentLoaded", () => {
             filename: `${baseName}-extracted-balanced.pdf`,
             autoRun: autoCompress,
             build: ({ onProgress, isCancelled }) =>
-              compressPdfBytes(
+              utils.compressPdfBytes(
                 bestBytes,
                 { scale: 1.35, quality: 0.65, maxEdge: 2200 },
                 onProgress,
@@ -237,7 +237,7 @@ document.addEventListener("DOMContentLoaded", () => {
             filename: `${baseName}-extracted-compressed.pdf`,
             autoRun: autoCompress,
             build: ({ onProgress, isCancelled }) =>
-              compressPdfBytes(
+              utils.compressPdfBytes(
                 bestBytes,
                 { scale: 1.0, quality: 0.42, maxEdge: 1600 },
                 onProgress,
@@ -248,7 +248,7 @@ document.addEventListener("DOMContentLoaded", () => {
       });
     } catch (err) {
       console.error("Split failed:", err);
-      showToast("An error occurred while extracting pages.", "error");
+      utils.showToast(err?.message || "An error occurred while extracting pages.", "error");
     } finally {
       submitBtn.disabled = false;
       submitBtn.textContent = originalText;
