@@ -1,6 +1,6 @@
 /**
  * DocuCon Feature Module: Images to PDF Converter
- * Converts JPG, PNG, and WebP images into PDF with 3-tier size & quality comparison.
+ * Fast, non-blocking 3-tier PDF generation using native Canvas encoding for heavy PNG/WebP files.
  */
 
 document.addEventListener("DOMContentLoaded", () => {
@@ -14,8 +14,10 @@ document.addEventListener("DOMContentLoaded", () => {
 
   if (!dropzoneEl || !inputEl) return;
 
-  // Update button label cleanly without editing index.html
   submitBtn.textContent = "Create PDF & Choose Size";
+
+  // Above 350 KB, PNGs are fast-encoded via native browser Canvas to avoid pdf-lib embedPng() tab freezes
+  const SAFE_RAW_PNG_LIMIT = 350 * 1024;
 
   let imageQueue = [];
 
@@ -165,9 +167,6 @@ document.addEventListener("DOMContentLoaded", () => {
     window.DocuConUtils.showToast("Removed all images.", "info");
   });
 
-  /**
-   * Draws an embedded image onto a PDF page honoring Fit / A4 / Letter layout
-   */
   function addImagePage(pdfDoc, embeddedImage, pageWidthRef, pageHeightRef, pageMode) {
     const PAGE_SIZES = {
       a4: [595.28, 841.89],
@@ -200,17 +199,16 @@ document.addEventListener("DOMContentLoaded", () => {
     }
   }
 
-  /**
-   * Builds a PDF for a given quality tier: "best" | "balanced" | "smallest"
-   */
   async function buildImagesPdf(snapshot, pageMode, tier, onProgress, isCancelled) {
     const { PDFDocument } = window.PDFLib;
-    const { loadImageFromBlob, hasImageTransparency, encodeImageToBytes } = window.DocuConUtils;
+    const { loadImageFromBlob, encodeImageToBytes, yieldToUI } = window.DocuConUtils;
 
     const presets = {
+      best: { maxDim: 3840, quality: 0.94 },
       balanced: { maxDim: 1800, quality: 0.78 },
       smallest: { maxDim: 1280, quality: 0.5 },
     };
+    const cfg = presets[tier];
 
     const pdfDoc = await PDFDocument.create();
 
@@ -234,69 +232,60 @@ document.addEventListener("DOMContentLoaded", () => {
       let refW;
       let refH;
 
-      if (tier === "best") {
-        if (isJpg) {
-          const origBytes = new Uint8Array(await item.file.arrayBuffer());
-          embeddedImage = await pdfDoc.embedJpg(origBytes);
-        } else if (isPng) {
-          const origBytes = new Uint8Array(await item.file.arrayBuffer());
-          embeddedImage = await pdfDoc.embedPng(origBytes);
-        } else {
-          // WebP: keep PNG only if transparent so photos don't bloat massively
-          const img = await loadImageFromBlob(item.file);
-          const transparent = hasImageTransparency(img);
-          const outMime = transparent ? "image/png" : "image/jpeg";
-          const bytes = await encodeImageToBytes(img, {
-            maxDim: 0,
-            quality: 0.94,
-            mime: outMime,
-          });
-          embeddedImage = transparent
-            ? await pdfDoc.embedPng(bytes)
-            : await pdfDoc.embedJpg(bytes);
-        }
+      if (tier === "best" && isJpg) {
+        const origBytes = new Uint8Array(await item.file.arrayBuffer());
+        embeddedImage = await pdfDoc.embedJpg(origBytes);
+        refW = embeddedImage.width;
+        refH = embeddedImage.height;
+      } else if (tier === "best" && isPng && item.file.size < SAFE_RAW_PNG_LIMIT) {
+        const origBytes = new Uint8Array(await item.file.arrayBuffer());
+        embeddedImage = await pdfDoc.embedPng(origBytes);
         refW = embeddedImage.width;
         refH = embeddedImage.height;
       } else {
-        const cfg = presets[tier];
-        const origBytes = new Uint8Array(await item.file.arrayBuffer());
+        // Fast native Canvas encoding (white-backed JPEG) prevents pure-JS embedPng() hangs
         const img = await loadImageFromBlob(item.file);
         refW = img.naturalWidth;
         refH = img.naturalHeight;
 
-        const compressedJpgBytes = await encodeImageToBytes(img, {
+        const jpgBytes = await encodeImageToBytes(img, {
           maxDim: cfg.maxDim,
           quality: cfg.quality,
           mime: "image/jpeg",
         });
 
-        // If original JPG/PNG is already smaller, keep original to avoid bloating
-        if ((isJpg || isPng) && compressedJpgBytes.length >= origBytes.length) {
-          embeddedImage = isJpg
-            ? await pdfDoc.embedJpg(origBytes)
-            : await pdfDoc.embedPng(origBytes);
+        if (isJpg && jpgBytes.length >= item.file.size) {
+          const origBytes = new Uint8Array(await item.file.arrayBuffer());
+          embeddedImage = await pdfDoc.embedJpg(origBytes);
+        } else if (isPng && item.file.size < SAFE_RAW_PNG_LIMIT && jpgBytes.length >= item.file.size) {
+          const origBytes = new Uint8Array(await item.file.arrayBuffer());
+          embeddedImage = await pdfDoc.embedPng(origBytes);
         } else {
-          embeddedImage = await pdfDoc.embedJpg(compressedJpgBytes);
+          embeddedImage = await pdfDoc.embedJpg(jpgBytes);
         }
       }
 
       addImagePage(pdfDoc, embeddedImage, refW, refH, pageMode);
-      await new Promise((resolve) => setTimeout(resolve, 0));
+      await yieldToUI(15);
     }
 
     if (isCancelled && isCancelled()) return null;
     if (onProgress) onProgress(95, "Packing PDF...");
 
-    const pdfBytes = await pdfDoc.save({ useObjectStreams: true });
+    const pdfBytes = await pdfDoc.save({ useObjectStreams: false });
     if (onProgress) onProgress(100, "Ready");
     return pdfBytes;
   }
 
   submitBtn.addEventListener("click", () => {
-    const { showToast, openDownloadOptionsModal } = window.DocuConUtils;
+    const utils = window.DocuConUtils;
+    if (!utils || typeof utils.openDownloadOptionsModal !== "function") {
+      alert("Please hard-refresh the page (Ctrl + Shift + R) to load the latest update.");
+      return;
+    }
 
     if (imageQueue.length === 0) {
-      showToast("Please add at least one image.", "error");
+      utils.showToast("Please add at least one image.", "error");
       return;
     }
 
@@ -304,16 +293,16 @@ document.addEventListener("DOMContentLoaded", () => {
     const pageMode = pageSizeSelect.value;
     const timestamp = new Date().toISOString().slice(0, 10);
 
-    openDownloadOptionsModal({
+    utils.openDownloadOptionsModal({
       title: "Choose PDF Quality & Size",
       subtitle: `${snapshot.length} ${snapshot.length === 1 ? "image" : "images"} ready — compare exact sizes below before downloading.`,
-      note: "All sizes are calculated locally inside your browser. Nothing is uploaded.",
+      note: "All sizes are calculated locally in your browser. Large PNG photos are fast-encoded at high quality so your device never freezes.",
       variants: [
         {
           id: "best",
-          label: "Best Quality (Original)",
+          label: "Best Quality",
           shortLabel: "Best Quality",
-          description: "Keeps full camera resolution & original image files.",
+          description: "High-detail output (original JPEGs / up to 4K sharp PNGs).",
           filename: `DocuCon-Images-Best-${timestamp}.pdf`,
           autoRun: true,
           build: ({ onProgress, isCancelled }) =>
@@ -334,7 +323,7 @@ document.addEventListener("DOMContentLoaded", () => {
           id: "smallest",
           label: "Compressed (Smallest)",
           shortLabel: "Compressed",
-          description: "Compact size for email & uploads (max 1280px, lighter JPEG).",
+          description: "Compact size for email & portals (max 1280px, lighter JPEG).",
           filename: `DocuCon-Images-Compressed-${timestamp}.pdf`,
           autoRun: true,
           build: ({ onProgress, isCancelled }) =>

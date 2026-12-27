@@ -1,17 +1,15 @@
 /**
  * DocuCon Core UI & Shared Utilities
  * Provides tab switching, drag-and-drop, toast alerts, PDF/image helpers,
- * and a shared 3-tier Download Quality & Size Picker Modal.
+ * and a non-blocking 3-tier Download Quality & Size Picker Modal.
  */
 
 document.addEventListener("DOMContentLoaded", () => {
-  // Set current year in footer
   const yearEl = document.getElementById("current-year");
   if (yearEl) {
     yearEl.textContent = new Date().getFullYear();
   }
 
-  // Tab Switching Logic
   const tabButtons = document.querySelectorAll(".tab-btn");
   const toolPanels = document.querySelectorAll(".tool-panel");
 
@@ -30,35 +28,30 @@ document.addEventListener("DOMContentLoaded", () => {
   });
 });
 
-/**
- * Shared Helper Namespace for all DocuCon Feature Modules
- */
 window.DocuConUtils = {
   /**
-   * Escapes special HTML characters safely
+   * Yields execution back to the browser so modals and progress bars always paint smoothly
    */
+  yieldToUI(ms = 25) {
+    return new Promise((resolve) => setTimeout(resolve, ms));
+  },
+
   escapeHtml(text) {
     const div = document.createElement("div");
     div.textContent = text == null ? "" : String(text);
     return div.innerHTML;
   },
 
-  /**
-   * Formats byte size into human-readable Bytes / KB / MB / GB
-   */
   formatBytes(bytes, decimals = 2) {
     if (!+bytes) return "0 Bytes";
     const k = 1024;
     const dm = decimals < 0 ? 0 : decimals;
     const sizes = ["Bytes", "KB", "MB", "GB"];
     const i = Math.floor(Math.log(bytes) / Math.log(k));
-    const finalDecimals = i >= 2 ? Math.min(dm, 2) : i === 1 ? 0 : 0;
+    const finalDecimals = i >= 2 ? Math.min(dm, 2) : 0;
     return `${parseFloat((bytes / Math.pow(k, i)).toFixed(finalDecimals))} ${sizes[i]}`;
   },
 
-  /**
-   * Configures PDF.js worker URL safely
-   */
   ensurePdfJsWorker() {
     if (window.pdfjsLib && !window.pdfjsLib.GlobalWorkerOptions.workerSrc) {
       window.pdfjsLib.GlobalWorkerOptions.workerSrc =
@@ -66,9 +59,6 @@ window.DocuConUtils = {
     }
   },
 
-  /**
-   * Displays a clean floating toast notification
-   */
   showToast(message, type = "info") {
     const container = document.getElementById("toast-container");
     if (!container) return;
@@ -101,9 +91,6 @@ window.DocuConUtils = {
     setTimeout(removeToast, 3500);
   },
 
-  /**
-   * Triggers browser download from a Uint8Array or Blob
-   */
   downloadBlob(dataBytes, filename, mimeType = "application/pdf") {
     const blob = new Blob([dataBytes], { type: mimeType });
     const url = URL.createObjectURL(blob);
@@ -116,9 +103,6 @@ window.DocuConUtils = {
     setTimeout(() => URL.revokeObjectURL(url), 1000);
   },
 
-  /**
-   * Binds click and drag-and-drop events to a dropzone element
-   */
   setupDropzone(dropzoneEl, inputEl, onFilesSelected) {
     if (!dropzoneEl || !inputEl) return;
 
@@ -155,9 +139,6 @@ window.DocuConUtils = {
     });
   },
 
-  /**
-   * Promise wrapper for HTMLCanvasElement.toBlob
-   */
   canvasToBlob(canvas, mime = "image/jpeg", quality = 0.8) {
     return new Promise((resolve, reject) => {
       canvas.toBlob(
@@ -171,9 +152,6 @@ window.DocuConUtils = {
     });
   },
 
-  /**
-   * Decodes a File or Blob into an HTMLImageElement and cleans up its Object URL
-   */
   loadImageFromBlob(blob) {
     return new Promise((resolve, reject) => {
       const url = URL.createObjectURL(blob);
@@ -191,26 +169,7 @@ window.DocuConUtils = {
   },
 
   /**
-   * Fast check for whether an image has transparent pixels
-   */
-  hasImageTransparency(img) {
-    const sampleSize = 64;
-    const canvas = document.createElement("canvas");
-    canvas.width = sampleSize;
-    canvas.height = sampleSize;
-    const ctx = canvas.getContext("2d");
-    ctx.drawImage(img, 0, 0, sampleSize, sampleSize);
-    const data = ctx.getImageData(0, 0, sampleSize, sampleSize).data;
-    canvas.width = 0;
-    canvas.height = 0;
-    for (let i = 3; i < data.length; i += 4) {
-      if (data[i] < 250) return true;
-    }
-    return false;
-  },
-
-  /**
-   * Renders & compresses an HTMLImageElement to JPEG/PNG Uint8Array
+   * Native-speed Canvas image resizer & encoder (prevents pdf-lib embedPng freezes)
    */
   async encodeImageToBytes(img, { maxDim = 1800, quality = 0.78, mime = "image/jpeg" } = {}) {
     const naturalW = img.naturalWidth;
@@ -238,8 +197,7 @@ window.DocuConUtils = {
   },
 
   /**
-   * Visually compresses a PDF Uint8Array locally via PDF.js + pdf-lib.
-   * Always copies buffer via .slice(0) so the caller's bytes never detach.
+   * Visually compresses a PDF Uint8Array locally via PDF.js + pdf-lib with UI yields
    */
   async compressPdfBytes(
     pdfBytes,
@@ -307,13 +265,13 @@ window.DocuConUtils = {
           height: origViewport.height,
         });
 
-        await new Promise((resolve) => setTimeout(resolve, 0));
+        await this.yieldToUI(15);
       }
 
       if (isCancelled && isCancelled()) return null;
       if (onProgress) onProgress(95, "Packing PDF...");
 
-      const outBytes = await outPdf.save({ useObjectStreams: true });
+      const outBytes = await outPdf.save({ useObjectStreams: false });
       if (onProgress) onProgress(100, "Ready");
       return outBytes;
     } finally {
@@ -324,8 +282,8 @@ window.DocuConUtils = {
   },
 
   /**
-   * Opens a reusable Download Quality & Size Picker Modal.
-   * Users can compare exact KB/MB sizes across quality tiers before downloading.
+   * Opens the reusable Download Quality & Size Picker Modal.
+   * Always paints immediately before calculating sizes in background steps.
    */
   openDownloadOptionsModal({ title, subtitle, note, variants }) {
     const existing = document.getElementById("docucon-download-modal");
@@ -341,7 +299,7 @@ window.DocuConUtils = {
     let selectedId = null;
     let userManuallySelected = false;
 
-    const state = {}; // id -> { status: "idle"|"queued"|"running"|"ready"|"error", bytes, errorMsg }
+    const state = {};
     variants.forEach((v) => {
       state[v.id] = {
         status: v.autoRun === false ? "idle" : "queued",
@@ -353,7 +311,7 @@ window.DocuConUtils = {
     const overlay = document.createElement("div");
     overlay.id = "docucon-download-modal";
     overlay.className =
-      "fixed inset-0 z-50 bg-slate-900/60 backdrop-blur-sm flex items-center justify-center p-4";
+      "fixed inset-0 z-50 bg-slate-900/60 flex items-center justify-center p-4";
 
     const cardsHtml = variants
       .map(
@@ -421,7 +379,6 @@ window.DocuConUtils = {
 
     overlay.innerHTML = `
       <div class="bg-slate-50 border border-slate-200 rounded-2xl shadow-2xl w-full max-w-xl max-h-[90vh] flex flex-col overflow-hidden">
-        <!-- Modal Header -->
         <div class="bg-white px-5 py-4 border-b border-slate-200 flex items-start justify-between gap-3">
           <div>
             <h3 class="text-lg font-extrabold text-slate-900">${esc(title || "Choose Output Quality & Size")}</h3>
@@ -435,7 +392,6 @@ window.DocuConUtils = {
           >&times;</button>
         </div>
 
-        <!-- Variant Cards -->
         <div class="p-5 space-y-3 overflow-y-auto">
           ${cardsHtml}
           ${
@@ -445,7 +401,6 @@ window.DocuConUtils = {
           }
         </div>
 
-        <!-- Modal Footer -->
         <div class="bg-white px-5 py-4 border-t border-slate-200 flex flex-wrap items-center justify-between gap-3">
           <button
             type="button"
@@ -475,7 +430,6 @@ window.DocuConUtils = {
     const downloadLabel = overlay.querySelector("#dc-modal-dl-label");
     const closeBtn = overlay.querySelector("#dc-modal-close");
     const cancelBtn = overlay.querySelector("#dc-modal-cancel");
-
     const bestVariant = variants[0];
 
     function updateCardSelectionStyles() {
@@ -520,7 +474,7 @@ window.DocuConUtils = {
           badge.textContent = "Original";
           badge.className = "text-[11px] font-bold px-2 py-0.5 rounded-full bg-slate-100 text-slate-600";
           badge.classList.remove("hidden");
-        } else if (bestBytes) {
+        } else if (bestBytes && bestBytes.length > 0) {
           const diff = bestBytes.length - s.bytes.length;
           if (diff > 0) {
             const pct = Math.max(1, Math.round((diff / bestBytes.length) * 100));
@@ -542,8 +496,9 @@ window.DocuConUtils = {
         downloadBtn.disabled = false;
         downloadLabel.textContent = `Download ${chosen.shortLabel || chosen.label} (${fmt(s.bytes.length)})`;
       } else {
+        const anyPending = variants.some((v) => state[v.id].status === "queued" || state[v.id].status === "running");
         downloadBtn.disabled = true;
-        downloadLabel.textContent = "Preparing sizes...";
+        downloadLabel.textContent = anyPending ? "Preparing sizes..." : "Unavailable";
       }
     }
 
@@ -560,12 +515,15 @@ window.DocuConUtils = {
 
       if (calcBtn) calcBtn.classList.add("hidden");
       if (progWrap) progWrap.classList.remove("hidden");
-      if (progBar) progBar.style.width = "6%";
+      if (progBar) progBar.style.width = "8%";
       if (sizeEl) {
         sizeEl.textContent = "...";
         sizeEl.className = "text-sm sm:text-base font-extrabold text-indigo-600";
       }
       if (statusEl) statusEl.textContent = "Calculating";
+
+      await this.yieldToUI(20);
+      if (cancelled) return;
 
       try {
         const bytes = await v.build({
@@ -592,7 +550,6 @@ window.DocuConUtils = {
           statusEl.className = "text-[11px] text-slate-500 mt-0.5";
         }
 
-        // Auto-select first ready result, or upgrade to Recommended if strictly smaller
         const bestBytes = state[bestVariant.id]?.bytes;
         if (!selectedId) {
           selectedId = v.id;
@@ -619,6 +576,7 @@ window.DocuConUtils = {
           sizeEl.className = "text-sm font-bold text-rose-600";
         }
         if (statusEl) statusEl.textContent = "Unavailable";
+        updateDownloadBtn();
       }
     }
 
@@ -643,7 +601,6 @@ window.DocuConUtils = {
       if (e.target === overlay) closeModal();
     });
 
-    // Card click selection & on-demand Calculate buttons
     variants.forEach((v) => {
       const card = overlay.querySelector(`#dc-card-${v.id}`);
       const selectCard = () => {
@@ -666,12 +623,11 @@ window.DocuConUtils = {
       if (calcBtn) {
         calcBtn.addEventListener("click", (e) => {
           e.stopPropagation();
-          runVariant(v);
+          runVariant.call(this, v);
         });
       }
     });
 
-    // Download Selected button
     downloadBtn.addEventListener("click", () => {
       const chosen = variants.find((v) => v.id === selectedId);
       const s = chosen ? state[chosen.id] : null;
@@ -681,12 +637,14 @@ window.DocuConUtils = {
       this.showToast(`Downloaded ${chosen.shortLabel || chosen.label} (${fmt(s.bytes.length)})!`, "success");
     });
 
-    // Sequentially build autoRun variants to protect browser memory
+    // Wait 60ms so the modal ALWAYS paints visibly before running any heavy work
     (async () => {
+      await this.yieldToUI(60);
       for (const v of variants) {
         if (cancelled) break;
         if (v.autoRun !== false) {
-          await runVariant(v);
+          await runVariant.call(this, v);
+          await this.yieldToUI(30);
         }
       }
     })();
