@@ -1,6 +1,6 @@
 /**
  * DocuCon Feature Module: Merge Multiple PDFs
- * Uses pdf-lib entirely in browser memory (zero server upload).
+ * Merges PDFs locally and opens a 3-tier quality & file size picker before download.
  */
 
 document.addEventListener("DOMContentLoaded", () => {
@@ -13,22 +13,14 @@ document.addEventListener("DOMContentLoaded", () => {
 
   if (!dropzoneEl || !inputEl) return;
 
-  // Stores loaded PDF objects in user-defined order
-  // Format: { id: string, name: string, size: number, pageCount: number, bytes: Uint8Array }
-  let mergeQueue = [];
-
-  /**
-   * Escapes special HTML characters in file names to prevent UI breakage
-   */
-  function escapeHtml(text) {
-    const div = document.createElement("div");
-    div.textContent = text;
-    return div.innerHTML;
+  // Update button label cleanly without editing index.html
+  const submitLabelSpan = submitBtn.querySelector("span");
+  if (submitLabelSpan) {
+    submitLabelSpan.textContent = "Merge PDF & Choose Size";
   }
 
-  /**
-   * Reads dropped/selected PDF files, validates them with pdf-lib, and adds to queue
-   */
+  let mergeQueue = [];
+
   async function handleFilesAdded(files) {
     const { PDFDocument } = window.PDFLib;
     const { showToast } = window.DocuConUtils;
@@ -54,8 +46,6 @@ document.addEventListener("DOMContentLoaded", () => {
       try {
         const arrayBuffer = await file.arrayBuffer();
         const bytes = new Uint8Array(arrayBuffer);
-
-        // Load PDF in memory to validate structure & read page count
         const pdfDoc = await PDFDocument.load(bytes);
         const pageCount = pdfDoc.getPageCount();
 
@@ -86,11 +76,8 @@ document.addEventListener("DOMContentLoaded", () => {
     }
   }
 
-  /**
-   * Renders the sortable list of selected PDF files
-   */
   function renderQueue() {
-    const { formatBytes } = window.DocuConUtils;
+    const { formatBytes, escapeHtml } = window.DocuConUtils;
 
     if (mergeQueue.length === 0) {
       fileListEl.innerHTML = "";
@@ -132,7 +119,6 @@ document.addEventListener("DOMContentLoaded", () => {
               </div>
             </div>
 
-            <!-- Reorder & Remove Buttons -->
             <div class="flex items-center gap-1 shrink-0">
               <button
                 type="button"
@@ -180,29 +166,19 @@ document.addEventListener("DOMContentLoaded", () => {
     fileListEl.innerHTML = summaryHeader + itemsHtml;
   }
 
-  /**
-   * Handles Move Up, Move Down, and Remove button clicks via event delegation
-   */
   fileListEl.addEventListener("click", (e) => {
     const btn = e.target.closest("button[data-action]");
     if (!btn) return;
 
     const action = btn.dataset.action;
     const index = parseInt(btn.dataset.index, 10);
-
     if (Number.isNaN(index) || index < 0 || index >= mergeQueue.length) return;
 
     if (action === "up" && index > 0) {
-      [mergeQueue[index - 1], mergeQueue[index]] = [
-        mergeQueue[index],
-        mergeQueue[index - 1],
-      ];
+      [mergeQueue[index - 1], mergeQueue[index]] = [mergeQueue[index], mergeQueue[index - 1]];
       renderQueue();
     } else if (action === "down" && index < mergeQueue.length - 1) {
-      [mergeQueue[index], mergeQueue[index + 1]] = [
-        mergeQueue[index + 1],
-        mergeQueue[index],
-      ];
+      [mergeQueue[index], mergeQueue[index + 1]] = [mergeQueue[index + 1], mergeQueue[index]];
       renderQueue();
     } else if (action === "remove") {
       mergeQueue.splice(index, 1);
@@ -210,20 +186,14 @@ document.addEventListener("DOMContentLoaded", () => {
     }
   });
 
-  /**
-   * Clears all files from the merge queue
-   */
   clearBtn.addEventListener("click", () => {
     mergeQueue = [];
     renderQueue();
     window.DocuConUtils.showToast("Cleared all files.", "info");
   });
 
-  /**
-   * Merges all queued PDFs in order and triggers local download
-   */
   submitBtn.addEventListener("click", async () => {
-    const { showToast, downloadBlob } = window.DocuConUtils;
+    const { showToast, compressPdfBytes, openDownloadOptionsModal } = window.DocuConUtils;
     const { PDFDocument } = window.PDFLib;
 
     if (mergeQueue.length < 2) {
@@ -237,21 +207,68 @@ document.addEventListener("DOMContentLoaded", () => {
 
     try {
       const mergedPdf = await PDFDocument.create();
+      let totalPages = 0;
 
       for (const item of mergeQueue) {
         const srcPdf = await PDFDocument.load(item.bytes);
-        const copiedPages = await mergedPdf.copyPages(
-          srcPdf,
-          srcPdf.getPageIndices()
-        );
+        const copiedPages = await mergedPdf.copyPages(srcPdf, srcPdf.getPageIndices());
         copiedPages.forEach((page) => mergedPdf.addPage(page));
+        totalPages += srcPdf.getPageCount();
       }
 
-      const mergedBytes = await mergedPdf.save();
+      const bestBytes = await mergedPdf.save({ useObjectStreams: true });
       const timestamp = new Date().toISOString().slice(0, 10);
-      downloadBlob(mergedBytes, `DocuCon-Merged-${timestamp}.pdf`);
+      const autoCompress = totalPages <= 25 && Boolean(window.pdfjsLib);
 
-      showToast("PDFs merged successfully! Download started.", "success");
+      openDownloadOptionsModal({
+        title: "Choose Merged PDF Quality & Size",
+        subtitle: `${mergeQueue.length} files merged (${totalPages} ${totalPages === 1 ? "page" : "pages"}) — select your preferred file size.`,
+        note: autoCompress
+          ? "Best Quality preserves selectable text & vector clarity. Balanced and Compressed flatten pages to optimized images for smaller file size."
+          : `This merged PDF has ${totalPages} pages. Click "Calculate Size" on Balanced or Compressed only if you need a smaller image-flattened PDF.`,
+        variants: [
+          {
+            id: "best",
+            label: "Best Quality (Original)",
+            shortLabel: "Best Quality",
+            description: "Original sharpness & selectable text kept intact.",
+            filename: `DocuCon-Merged-${timestamp}.pdf`,
+            autoRun: true,
+            build: async () => bestBytes,
+          },
+          {
+            id: "balanced",
+            label: "Balanced",
+            shortLabel: "Balanced",
+            description: "Sharp visual quality for sharing (flattens text).",
+            recommended: true,
+            filename: `DocuCon-Merged-Balanced-${timestamp}.pdf`,
+            autoRun: autoCompress,
+            build: ({ onProgress, isCancelled }) =>
+              compressPdfBytes(
+                bestBytes,
+                { scale: 1.35, quality: 0.65, maxEdge: 2200 },
+                onProgress,
+                isCancelled
+              ),
+          },
+          {
+            id: "smallest",
+            label: "Compressed (Smallest)",
+            shortLabel: "Compressed",
+            description: "Smallest size for email & portals (flattens text).",
+            filename: `DocuCon-Merged-Compressed-${timestamp}.pdf`,
+            autoRun: autoCompress,
+            build: ({ onProgress, isCancelled }) =>
+              compressPdfBytes(
+                bestBytes,
+                { scale: 1.0, quality: 0.42, maxEdge: 1600 },
+                onProgress,
+                isCancelled
+              ),
+          },
+        ],
+      });
     } catch (err) {
       console.error("Merge failed:", err);
       showToast("An error occurred while merging your PDFs.", "error");
@@ -261,6 +278,5 @@ document.addEventListener("DOMContentLoaded", () => {
     }
   });
 
-  // Bind dropzone & file input
   window.DocuConUtils.setupDropzone(dropzoneEl, inputEl, handleFilesAdded);
 });

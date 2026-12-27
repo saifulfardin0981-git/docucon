@@ -1,6 +1,6 @@
 /**
  * DocuCon Feature Module: Split / Extract PDF Pages
- * Parses page ranges (e.g., "1-3, 5, 7-9") and builds a new PDF locally in browser memory.
+ * Extracts requested pages locally and opens a 3-tier quality & size picker before download.
  */
 
 document.addEventListener("DOMContentLoaded", () => {
@@ -14,25 +14,14 @@ document.addEventListener("DOMContentLoaded", () => {
 
   if (!dropzoneEl || !inputEl) return;
 
-  // Holds the currently loaded single PDF state
-  // Format: { name: string, size: number, pageCount: number, bytes: Uint8Array } | null
+  // Update button label cleanly without editing index.html
+  submitBtn.textContent = "Extract PDF & Choose Size";
+
   let currentPdf = null;
 
-  /**
-   * Escapes HTML special characters in file names
-   */
-  function escapeHtml(text) {
-    const div = document.createElement("div");
-    div.textContent = text;
-    return div.innerHTML;
-  }
-
-  /**
-   * Loads a single PDF file into memory and displays the split workspace
-   */
   async function handleFileSelected(files) {
     const { PDFDocument } = window.PDFLib;
-    const { showToast, formatBytes } = window.DocuConUtils;
+    const { showToast, formatBytes, escapeHtml } = window.DocuConUtils;
 
     const pdfFiles = files.filter(
       (file) =>
@@ -62,14 +51,8 @@ document.addEventListener("DOMContentLoaded", () => {
         return;
       }
 
-      currentPdf = {
-        name: file.name,
-        size: file.size,
-        pageCount,
-        bytes,
-      };
+      currentPdf = { name: file.name, size: file.size, pageCount, bytes };
 
-      // Render file summary card
       fileInfoEl.innerHTML = `
         <div class="flex items-center gap-3 min-w-0">
           <div class="w-10 h-10 rounded-lg bg-indigo-100 text-indigo-600 flex items-center justify-center font-bold text-xs shrink-0">
@@ -89,7 +72,6 @@ document.addEventListener("DOMContentLoaded", () => {
         </span>
       `;
 
-      // Toggle UI from dropzone to workspace
       dropzoneEl.classList.add("hidden");
       workspaceEl.classList.remove("hidden");
       rangeInputEl.value = pageCount === 1 ? "1" : "";
@@ -105,10 +87,6 @@ document.addEventListener("DOMContentLoaded", () => {
     }
   }
 
-  /**
-   * Parses a user-entered page string (e.g., "1-3, 5, 8") into 0-based page indices.
-   * Throws descriptive Error messages for invalid syntax or out-of-bounds numbers.
-   */
   function parsePageRanges(inputStr, maxPages) {
     const cleaned = inputStr.trim();
     if (!cleaned) {
@@ -122,7 +100,6 @@ document.addEventListener("DOMContentLoaded", () => {
       const part = rawPart.trim();
       if (!part) continue;
 
-      // Range format: "start-end"
       if (part.includes("-")) {
         const bounds = part.split("-").map((s) => s.trim());
         if (bounds.length !== 2 || !/^\d+$/.test(bounds[0]) || !/^\d+$/.test(bounds[1])) {
@@ -146,7 +123,6 @@ document.addEventListener("DOMContentLoaded", () => {
           zeroBasedIndices.push(p - 1);
         }
       } else {
-        // Single page format: "5"
         if (!/^\d+$/.test(part)) {
           throw new Error(`Invalid page number: "${part}".`);
         }
@@ -170,9 +146,6 @@ document.addEventListener("DOMContentLoaded", () => {
     return zeroBasedIndices;
   }
 
-  /**
-   * Resets split workspace back to file selection dropzone
-   */
   function resetSplitWorkspace() {
     currentPdf = null;
     rangeInputEl.value = "";
@@ -183,7 +156,6 @@ document.addEventListener("DOMContentLoaded", () => {
 
   resetBtn.addEventListener("click", resetSplitWorkspace);
 
-  // Allow pressing Enter inside the range input to trigger extraction
   rangeInputEl.addEventListener("keydown", (e) => {
     if (e.key === "Enter") {
       e.preventDefault();
@@ -191,11 +163,8 @@ document.addEventListener("DOMContentLoaded", () => {
     }
   });
 
-  /**
-   * Extracts requested pages and triggers browser download
-   */
   submitBtn.addEventListener("click", async () => {
-    const { showToast, downloadBlob } = window.DocuConUtils;
+    const { showToast, compressPdfBytes, openDownloadOptionsModal } = window.DocuConUtils;
     const { PDFDocument } = window.PDFLib;
 
     if (!currentPdf) {
@@ -223,14 +192,60 @@ document.addEventListener("DOMContentLoaded", () => {
       const copiedPages = await extractedPdf.copyPages(srcPdf, pageIndices);
       copiedPages.forEach((page) => extractedPdf.addPage(page));
 
-      const outBytes = await extractedPdf.save();
+      const bestBytes = await extractedPdf.save({ useObjectStreams: true });
       const baseName = currentPdf.name.replace(/\.pdf$/i, "");
-      downloadBlob(outBytes, `${baseName}-extracted.pdf`);
+      const pageTotal = pageIndices.length;
+      const autoCompress = pageTotal <= 25 && Boolean(window.pdfjsLib);
 
-      showToast(
-        `Extracted ${pageIndices.length} ${pageIndices.length === 1 ? "page" : "pages"}! Download started.`,
-        "success"
-      );
+      openDownloadOptionsModal({
+        title: "Choose Extracted PDF Quality & Size",
+        subtitle: `Extracted ${pageTotal} ${pageTotal === 1 ? "page" : "pages"} — select the version you want to download.`,
+        note: autoCompress
+          ? "Best Quality preserves selectable text & vector clarity. Balanced and Compressed flatten pages to optimized images for smaller file size."
+          : `You extracted ${pageTotal} pages. Click "Calculate Size" on Balanced or Compressed only if you need a smaller image-flattened PDF.`,
+        variants: [
+          {
+            id: "best",
+            label: "Best Quality (Original)",
+            shortLabel: "Best Quality",
+            description: "Original sharpness & selectable text kept intact.",
+            filename: `${baseName}-extracted.pdf`,
+            autoRun: true,
+            build: async () => bestBytes,
+          },
+          {
+            id: "balanced",
+            label: "Balanced",
+            shortLabel: "Balanced",
+            description: "Sharp visual quality for sharing (flattens text).",
+            recommended: true,
+            filename: `${baseName}-extracted-balanced.pdf`,
+            autoRun: autoCompress,
+            build: ({ onProgress, isCancelled }) =>
+              compressPdfBytes(
+                bestBytes,
+                { scale: 1.35, quality: 0.65, maxEdge: 2200 },
+                onProgress,
+                isCancelled
+              ),
+          },
+          {
+            id: "smallest",
+            label: "Compressed (Smallest)",
+            shortLabel: "Compressed",
+            description: "Smallest size for email & portals (flattens text).",
+            filename: `${baseName}-extracted-compressed.pdf`,
+            autoRun: autoCompress,
+            build: ({ onProgress, isCancelled }) =>
+              compressPdfBytes(
+                bestBytes,
+                { scale: 1.0, quality: 0.42, maxEdge: 1600 },
+                onProgress,
+                isCancelled
+              ),
+          },
+        ],
+      });
     } catch (err) {
       console.error("Split failed:", err);
       showToast("An error occurred while extracting pages.", "error");
@@ -240,6 +255,5 @@ document.addEventListener("DOMContentLoaded", () => {
     }
   });
 
-  // Bind dropzone & file input
   window.DocuConUtils.setupDropzone(dropzoneEl, inputEl, handleFileSelected);
 });

@@ -1,6 +1,6 @@
 /**
  * DocuCon Feature Module: Images to PDF Converter
- * Converts JPG, PNG, and WebP images into a multi-page PDF 100% locally in browser memory.
+ * Converts JPG, PNG, and WebP images into PDF with 3-tier size & quality comparison.
  */
 
 document.addEventListener("DOMContentLoaded", () => {
@@ -14,22 +14,11 @@ document.addEventListener("DOMContentLoaded", () => {
 
   if (!dropzoneEl || !inputEl) return;
 
-  // Stores queued images in user-defined page order
-  // Format: { id: string, name: string, size: number, type: string, file: File, previewUrl: string }
+  // Update button label cleanly without editing index.html
+  submitBtn.textContent = "Create PDF & Choose Size";
+
   let imageQueue = [];
 
-  /**
-   * Escapes special HTML characters in file names
-   */
-  function escapeHtml(text) {
-    const div = document.createElement("div");
-    div.textContent = text;
-    return div.innerHTML;
-  }
-
-  /**
-   * Adds selected/dropped image files to the queue and renders thumbnails
-   */
   function handleImagesAdded(files) {
     const { showToast } = window.DocuConUtils;
     const allowedTypes = ["image/jpeg", "image/jpg", "image/png", "image/webp"];
@@ -67,11 +56,8 @@ document.addEventListener("DOMContentLoaded", () => {
     );
   }
 
-  /**
-   * Renders thumbnail preview cards with page numbers and reorder controls
-   */
   function renderImageGrid() {
-    const { formatBytes } = window.DocuConUtils;
+    const { formatBytes, escapeHtml } = window.DocuConUtils;
 
     if (imageQueue.length === 0) {
       previewListEl.innerHTML = "";
@@ -88,12 +74,10 @@ document.addEventListener("DOMContentLoaded", () => {
 
         return `
           <div class="group relative bg-slate-50 border border-slate-200 rounded-xl overflow-hidden flex flex-col">
-            <!-- Page Badge -->
             <span class="absolute top-2 left-2 z-10 bg-slate-900/80 text-white text-[11px] font-bold px-2 py-0.5 rounded-md">
               Page ${index + 1}
             </span>
 
-            <!-- Remove Button -->
             <button
               type="button"
               data-action="remove"
@@ -104,7 +88,6 @@ document.addEventListener("DOMContentLoaded", () => {
               &times;
             </button>
 
-            <!-- Thumbnail -->
             <div class="aspect-[4/3] bg-slate-200/60 overflow-hidden flex items-center justify-center">
               <img
                 src="${item.previewUrl}"
@@ -113,7 +96,6 @@ document.addEventListener("DOMContentLoaded", () => {
               />
             </div>
 
-            <!-- File Info & Reorder Controls -->
             <div class="p-2.5 flex items-center justify-between gap-1 bg-white border-t border-slate-100">
               <div class="min-w-0">
                 <p class="text-xs font-semibold text-slate-800 truncate" title="${escapeHtml(item.name)}">
@@ -155,29 +137,19 @@ document.addEventListener("DOMContentLoaded", () => {
       .join("");
   }
 
-  /**
-   * Handles Move Left, Move Right, and Remove actions on image cards
-   */
   previewListEl.addEventListener("click", (e) => {
     const btn = e.target.closest("button[data-action]");
     if (!btn) return;
 
     const action = btn.dataset.action;
     const index = parseInt(btn.dataset.index, 10);
-
     if (Number.isNaN(index) || index < 0 || index >= imageQueue.length) return;
 
     if (action === "left" && index > 0) {
-      [imageQueue[index - 1], imageQueue[index]] = [
-        imageQueue[index],
-        imageQueue[index - 1],
-      ];
+      [imageQueue[index - 1], imageQueue[index]] = [imageQueue[index], imageQueue[index - 1]];
       renderImageGrid();
     } else if (action === "right" && index < imageQueue.length - 1) {
-      [imageQueue[index], imageQueue[index + 1]] = [
-        imageQueue[index + 1],
-        imageQueue[index],
-      ];
+      [imageQueue[index], imageQueue[index + 1]] = [imageQueue[index + 1], imageQueue[index]];
       renderImageGrid();
     } else if (action === "remove") {
       URL.revokeObjectURL(imageQueue[index].previewUrl);
@@ -186,9 +158,6 @@ document.addEventListener("DOMContentLoaded", () => {
     }
   });
 
-  /**
-   * Clears all images and frees object URL memory
-   */
   clearBtn.addEventListener("click", () => {
     imageQueue.forEach((item) => URL.revokeObjectURL(item.previewUrl));
     imageQueue = [];
@@ -197,140 +166,183 @@ document.addEventListener("DOMContentLoaded", () => {
   });
 
   /**
-   * Converts WebP (or any browser-decodable image) into PNG Uint8Array via offscreen Canvas
+   * Draws an embedded image onto a PDF page honoring Fit / A4 / Letter layout
    */
-  function convertToPngBytes(file) {
-    return new Promise((resolve, reject) => {
-      const url = URL.createObjectURL(file);
-      const img = new Image();
+  function addImagePage(pdfDoc, embeddedImage, pageWidthRef, pageHeightRef, pageMode) {
+    const PAGE_SIZES = {
+      a4: [595.28, 841.89],
+      letter: [612, 792],
+    };
 
-      img.onload = () => {
-        try {
-          const canvas = document.createElement("canvas");
-          canvas.width = img.naturalWidth;
-          canvas.height = img.naturalHeight;
-          const ctx = canvas.getContext("2d");
-          ctx.drawImage(img, 0, 0);
+    if (pageMode === "fit") {
+      const page = pdfDoc.addPage([pageWidthRef, pageHeightRef]);
+      page.drawImage(embeddedImage, {
+        x: 0,
+        y: 0,
+        width: pageWidthRef,
+        height: pageHeightRef,
+      });
+    } else {
+      const [pageWidth, pageHeight] = PAGE_SIZES[pageMode] || PAGE_SIZES.a4;
+      const margin = 24;
+      const maxW = pageWidth - margin * 2;
+      const maxH = pageHeight - margin * 2;
 
-          canvas.toBlob((blob) => {
-            URL.revokeObjectURL(url);
-            if (!blob) {
-              reject(new Error("Canvas conversion failed"));
-              return;
-            }
-            blob.arrayBuffer().then((buf) => resolve(new Uint8Array(buf)));
-          }, "image/png");
-        } catch (err) {
-          URL.revokeObjectURL(url);
-          reject(err);
-        }
-      };
+      const scale = Math.min(maxW / pageWidthRef, maxH / pageHeightRef);
+      const drawWidth = pageWidthRef * scale;
+      const drawHeight = pageHeightRef * scale;
 
-      img.onerror = () => {
-        URL.revokeObjectURL(url);
-        reject(new Error(`Failed to decode image: ${file.name}`));
-      };
+      const x = (pageWidth - drawWidth) / 2;
+      const y = (pageHeight - drawHeight) / 2;
 
-      img.src = url;
-    });
+      const page = pdfDoc.addPage([pageWidth, pageHeight]);
+      page.drawImage(embeddedImage, { x, y, width: drawWidth, height: drawHeight });
+    }
   }
 
   /**
-   * Builds the PDF from queued images according to selected page dimensions
+   * Builds a PDF for a given quality tier: "best" | "balanced" | "smallest"
    */
-  submitBtn.addEventListener("click", async () => {
-    const { showToast, downloadBlob } = window.DocuConUtils;
+  async function buildImagesPdf(snapshot, pageMode, tier, onProgress, isCancelled) {
     const { PDFDocument } = window.PDFLib;
+    const { loadImageFromBlob, hasImageTransparency, encodeImageToBytes } = window.DocuConUtils;
+
+    const presets = {
+      balanced: { maxDim: 1800, quality: 0.78 },
+      smallest: { maxDim: 1280, quality: 0.5 },
+    };
+
+    const pdfDoc = await PDFDocument.create();
+
+    for (let i = 0; i < snapshot.length; i++) {
+      if (isCancelled && isCancelled()) return null;
+      if (onProgress) {
+        onProgress(
+          Math.round((i / snapshot.length) * 90),
+          `Image ${i + 1}/${snapshot.length}`
+        );
+      }
+
+      const item = snapshot[i];
+      const isJpg =
+        item.type === "image/jpeg" ||
+        item.type === "image/jpg" ||
+        /\.jpe?g$/i.test(item.name);
+      const isPng = item.type === "image/png" || /\.png$/i.test(item.name);
+
+      let embeddedImage;
+      let refW;
+      let refH;
+
+      if (tier === "best") {
+        if (isJpg) {
+          const origBytes = new Uint8Array(await item.file.arrayBuffer());
+          embeddedImage = await pdfDoc.embedJpg(origBytes);
+        } else if (isPng) {
+          const origBytes = new Uint8Array(await item.file.arrayBuffer());
+          embeddedImage = await pdfDoc.embedPng(origBytes);
+        } else {
+          // WebP: keep PNG only if transparent so photos don't bloat massively
+          const img = await loadImageFromBlob(item.file);
+          const transparent = hasImageTransparency(img);
+          const outMime = transparent ? "image/png" : "image/jpeg";
+          const bytes = await encodeImageToBytes(img, {
+            maxDim: 0,
+            quality: 0.94,
+            mime: outMime,
+          });
+          embeddedImage = transparent
+            ? await pdfDoc.embedPng(bytes)
+            : await pdfDoc.embedJpg(bytes);
+        }
+        refW = embeddedImage.width;
+        refH = embeddedImage.height;
+      } else {
+        const cfg = presets[tier];
+        const origBytes = new Uint8Array(await item.file.arrayBuffer());
+        const img = await loadImageFromBlob(item.file);
+        refW = img.naturalWidth;
+        refH = img.naturalHeight;
+
+        const compressedJpgBytes = await encodeImageToBytes(img, {
+          maxDim: cfg.maxDim,
+          quality: cfg.quality,
+          mime: "image/jpeg",
+        });
+
+        // If original JPG/PNG is already smaller, keep original to avoid bloating
+        if ((isJpg || isPng) && compressedJpgBytes.length >= origBytes.length) {
+          embeddedImage = isJpg
+            ? await pdfDoc.embedJpg(origBytes)
+            : await pdfDoc.embedPng(origBytes);
+        } else {
+          embeddedImage = await pdfDoc.embedJpg(compressedJpgBytes);
+        }
+      }
+
+      addImagePage(pdfDoc, embeddedImage, refW, refH, pageMode);
+      await new Promise((resolve) => setTimeout(resolve, 0));
+    }
+
+    if (isCancelled && isCancelled()) return null;
+    if (onProgress) onProgress(95, "Packing PDF...");
+
+    const pdfBytes = await pdfDoc.save({ useObjectStreams: true });
+    if (onProgress) onProgress(100, "Ready");
+    return pdfBytes;
+  }
+
+  submitBtn.addEventListener("click", () => {
+    const { showToast, openDownloadOptionsModal } = window.DocuConUtils;
 
     if (imageQueue.length === 0) {
       showToast("Please add at least one image.", "error");
       return;
     }
 
-    const originalText = submitBtn.textContent;
-    submitBtn.disabled = true;
-    submitBtn.textContent = "Generating PDF...";
+    const snapshot = imageQueue.slice();
+    const pageMode = pageSizeSelect.value;
+    const timestamp = new Date().toISOString().slice(0, 10);
 
-    try {
-      const pdfDoc = await PDFDocument.create();
-      const pageMode = pageSizeSelect.value; // "fit" | "a4" | "letter"
-
-      // Standard PDF point dimensions (72 DPI)
-      const PAGE_SIZES = {
-        a4: [595.28, 841.89],
-        letter: [612, 792],
-      };
-
-      for (const item of imageQueue) {
-        let embeddedImage;
-        const isJpg =
-          item.type === "image/jpeg" ||
-          item.type === "image/jpg" ||
-          /\.jpe?g$/i.test(item.name);
-        const isPng =
-          item.type === "image/png" || /\.png$/i.test(item.name);
-
-        if (isJpg) {
-          const bytes = new Uint8Array(await item.file.arrayBuffer());
-          embeddedImage = await pdfDoc.embedJpg(bytes);
-        } else if (isPng) {
-          const bytes = new Uint8Array(await item.file.arrayBuffer());
-          embeddedImage = await pdfDoc.embedPng(bytes);
-        } else {
-          // Convert WebP or other formats to PNG bytes first
-          const pngBytes = await convertToPngBytes(item.file);
-          embeddedImage = await pdfDoc.embedPng(pngBytes);
-        }
-
-        const imgWidth = embeddedImage.width;
-        const imgHeight = embeddedImage.height;
-
-        if (pageMode === "fit") {
-          const page = pdfDoc.addPage([imgWidth, imgHeight]);
-          page.drawImage(embeddedImage, {
-            x: 0,
-            y: 0,
-            width: imgWidth,
-            height: imgHeight,
-          });
-        } else {
-          const [pageWidth, pageHeight] = PAGE_SIZES[pageMode] || PAGE_SIZES.a4;
-          const margin = 24; // 24pt clean white border
-          const maxW = pageWidth - margin * 2;
-          const maxH = pageHeight - margin * 2;
-
-          const scale = Math.min(maxW / imgWidth, maxH / imgHeight);
-          const drawWidth = imgWidth * scale;
-          const drawHeight = imgHeight * scale;
-
-          // Center image on the page
-          const x = (pageWidth - drawWidth) / 2;
-          const y = (pageHeight - drawHeight) / 2;
-
-          const page = pdfDoc.addPage([pageWidth, pageHeight]);
-          page.drawImage(embeddedImage, {
-            x,
-            y,
-            width: drawWidth,
-            height: drawHeight,
-          });
-        }
-      }
-
-      const pdfBytes = await pdfDoc.save();
-      const timestamp = new Date().toISOString().slice(0, 10);
-      downloadBlob(pdfBytes, `DocuCon-Images-${timestamp}.pdf`);
-
-      showToast("PDF created from images! Download started.", "success");
-    } catch (err) {
-      console.error("Images to PDF failed:", err);
-      showToast("Could not convert one or more images. Try valid JPG/PNG files.", "error");
-    } finally {
-      submitBtn.disabled = false;
-      submitBtn.textContent = originalText;
-    }
+    openDownloadOptionsModal({
+      title: "Choose PDF Quality & Size",
+      subtitle: `${snapshot.length} ${snapshot.length === 1 ? "image" : "images"} ready — compare exact sizes below before downloading.`,
+      note: "All sizes are calculated locally inside your browser. Nothing is uploaded.",
+      variants: [
+        {
+          id: "best",
+          label: "Best Quality (Original)",
+          shortLabel: "Best Quality",
+          description: "Keeps full camera resolution & original image files.",
+          filename: `DocuCon-Images-Best-${timestamp}.pdf`,
+          autoRun: true,
+          build: ({ onProgress, isCancelled }) =>
+            buildImagesPdf(snapshot, pageMode, "best", onProgress, isCancelled),
+        },
+        {
+          id: "balanced",
+          label: "Balanced (Recommended)",
+          shortLabel: "Balanced",
+          description: "Crisp for reading & printing (max 1800px, smart JPEG).",
+          recommended: true,
+          filename: `DocuCon-Images-Balanced-${timestamp}.pdf`,
+          autoRun: true,
+          build: ({ onProgress, isCancelled }) =>
+            buildImagesPdf(snapshot, pageMode, "balanced", onProgress, isCancelled),
+        },
+        {
+          id: "smallest",
+          label: "Compressed (Smallest)",
+          shortLabel: "Compressed",
+          description: "Compact size for email & uploads (max 1280px, lighter JPEG).",
+          filename: `DocuCon-Images-Compressed-${timestamp}.pdf`,
+          autoRun: true,
+          build: ({ onProgress, isCancelled }) =>
+            buildImagesPdf(snapshot, pageMode, "smallest", onProgress, isCancelled),
+        },
+      ],
+    });
   });
 
-  // Bind dropzone & file input
   window.DocuConUtils.setupDropzone(dropzoneEl, inputEl, handleImagesAdded);
 });
