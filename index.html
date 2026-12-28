@@ -3,14 +3,15 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>DocuCon — 100% Private Browser PDF & Document Studio | Edit, Merge, Split, Convert & Compress</title>
-  <meta name="description" content="Convert PDF to JPG/PNG ZIP, edit text in PDFs, merge PDFs, split pages, convert images to PDF, and compress PDF, DOCX, PPTX, XLSX, and image files 100% inside your browser. Zero uploads." />
-  <meta name="keywords" content="pdf to jpg offline, pdf to png zip free, edit pdf offline, merge pdf offline, browser pdf editor, no upload pdf tool, images to pdf, split pdf private, compress pdf offline, docucon" />
+  <title>DocuCon — 100% Private Browser PDF & Document Studio | Edit, Organize, Merge, Split, Convert & Compress</title>
+  <meta name="description" content="Organize, rotate, reorder, or delete PDF pages, convert PDF to JPG/PNG ZIP, edit text in PDFs, merge, split, convert images to PDF, and compress PDF, DOCX, PPTX, XLSX, and images 100% inside your browser. Zero uploads." />
+  <meta name="keywords" content="organize pdf offline, rotate pdf pages free, delete pdf pages private, reorder pdf browser, pdf to jpg offline, edit pdf offline, merge pdf offline, split pdf private, compress pdf offline, docucon" />
   <meta name="robots" content="index, follow" />
   <meta name="google-site-verification" content="szzTBA9M0spYxRvIigqb-b7YgYgmaeRI4sXEee-g7PA" />
+
   <!-- Open Graph for Social Sharing -->
   <meta property="og:title" content="DocuCon — Privacy-First Browser PDF & Document Studio" />
-  <meta property="og:description" content="Your files never leave your device. Edit, merge, split, convert, and compress documents instantly in your browser." />
+  <meta property="og:description" content="Your files never leave your device. Edit, organize, merge, split, convert, and compress documents instantly in your browser." />
   <meta property="og:type" content="website" />
 
   <!-- Tailwind CSS CDN -->
@@ -19,7 +20,7 @@
   <!-- pdf-lib CDN (Client-Side PDF Engine) -->
   <script src="https://unpkg.com/pdf-lib@1.17.1/dist/pdf-lib.min.js"></script>
 
-  <!-- PDF.js CDN (Client-Side PDF Rendering for Compression, Editing & Image Export) -->
+  <!-- PDF.js CDN (Client-Side PDF Rendering for Compression, Editing, Organizing & Image Export) -->
   <script src="https://cdnjs.cloudflare.com/ajax/libs/pdf.js/3.11.174/pdf.min.js"></script>
 
   <!-- JSZip CDN (Client-Side DOCX/PPTX/XLSX & ZIP Export) -->
@@ -63,7 +64,7 @@
         Private, Instant PDF Tools — <span class="text-indigo-600">Zero Server Uploads</span>
       </h1>
       <p class="text-slate-600 max-w-2xl mx-auto text-sm sm:text-base">
-        Fix typos, merge, split, convert, and compress sensitive documents directly on your device using local browser memory. Fast, free, and completely private.
+        Organize, rotate, fix typos, merge, split, convert, and compress sensitive documents directly on your device using local browser memory. Fast, free, and completely private.
       </p>
     </section>
 
@@ -73,43 +74,50 @@
     </div>
 
     <!-- Tool Navigation Tabs -->
-    <nav aria-label="PDF Tools" class="grid grid-cols-2 sm:grid-cols-3 lg:grid-cols-6 gap-2 max-w-5xl mx-auto mb-6 bg-slate-200/70 p-1.5 rounded-2xl">
-      <button type="button" data-tab="merge" class="tab-btn active flex items-center justify-center gap-1.5 py-2.5 px-2.5 rounded-xl text-xs sm:text-sm font-semibold transition cursor-pointer">
+    <nav aria-label="PDF Tools" class="flex flex-wrap items-center justify-center gap-1.5 max-w-5xl mx-auto mb-6 bg-slate-200/70 p-1.5 rounded-2xl">
+      <button type="button" data-tab="merge" class="tab-btn active flex items-center justify-center gap-1.5 py-2.5 px-3 rounded-xl text-xs sm:text-sm font-semibold transition cursor-pointer whitespace-nowrap">
         <svg class="w-4 h-4 shrink-0" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
           <path stroke-linecap="round" stroke-linejoin="round" d="M8 7v8a2 2 0 002 2h6M8 7V5a2 2 0 012-2h4.586a1 1 0 01.707.293l4.414 4.414a1 1 0 01.293.707V15a2 2 0 01-2 2h-2M8 7H6a2 2 0 00-2 2v10a2 2 0 002 2h8a2 2 0 002-2v-2" />
         </svg>
         <span>Merge PDF</span>
       </button>
 
-      <button type="button" data-tab="split" class="tab-btn flex items-center justify-center gap-1.5 py-2.5 px-2.5 rounded-xl text-xs sm:text-sm font-semibold transition cursor-pointer">
+      <button type="button" data-tab="split" class="tab-btn flex items-center justify-center gap-1.5 py-2.5 px-3 rounded-xl text-xs sm:text-sm font-semibold transition cursor-pointer whitespace-nowrap">
         <svg class="w-4 h-4 shrink-0" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
           <path stroke-linecap="round" stroke-linejoin="round" d="M14.121 14.121L19 19m-7-7l7-7m-7 7l-2.879 2.879M12 12L9.121 9.121m0 5.758a3 3 0 10-4.243 4.243 3 3 0 004.243-4.243zm0-5.758a3 3 0 10-4.243 4.243 3 3 0 004.243-4.243z" />
         </svg>
         <span>Split / Extract</span>
       </button>
 
-      <button type="button" data-tab="img2pdf" class="tab-btn flex items-center justify-center gap-1.5 py-2.5 px-2.5 rounded-xl text-xs sm:text-sm font-semibold transition cursor-pointer">
+      <button type="button" data-tab="organize" class="tab-btn flex items-center justify-center gap-1.5 py-2.5 px-3 rounded-xl text-xs sm:text-sm font-semibold transition cursor-pointer whitespace-nowrap">
+        <svg class="w-4 h-4 shrink-0" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+          <path stroke-linecap="round" stroke-linejoin="round" d="M4 6a2 2 0 012-2h2a2 2 0 012 2v2a2 2 0 01-2 2H6a2 2 0 01-2-2V6zm10 0a2 2 0 012-2h2a2 2 0 012 2v2a2 2 0 01-2 2h-2a2 2 0 01-2-2V6zM4 16a2 2 0 012-2h2a2 2 0 012 2v2a2 2 0 01-2 2H6a2 2 0 01-2-2v-2zm10 0a2 2 0 012-2h2a2 2 0 012 2v2a2 2 0 01-2 2h-2a2 2 0 01-2-2v-2z" />
+        </svg>
+        <span>Organize PDF</span>
+      </button>
+
+      <button type="button" data-tab="img2pdf" class="tab-btn flex items-center justify-center gap-1.5 py-2.5 px-3 rounded-xl text-xs sm:text-sm font-semibold transition cursor-pointer whitespace-nowrap">
         <svg class="w-4 h-4 shrink-0" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
           <path stroke-linecap="round" stroke-linejoin="round" d="M4 16l4.586-4.586a2 2 0 012.828 0L16 16m-2-2l1.586-1.586a2 2 0 012.828 0L20 14m-6-6h.01M6 20h12a2 2 0 002-2V6a2 2 0 00-2-2H6a2 2 0 00-2 2v12a2 2 0 002 2z" />
         </svg>
         <span>Images to PDF</span>
       </button>
 
-      <button type="button" data-tab="pdf2img" class="tab-btn flex items-center justify-center gap-1.5 py-2.5 px-2.5 rounded-xl text-xs sm:text-sm font-semibold transition cursor-pointer">
+      <button type="button" data-tab="pdf2img" class="tab-btn flex items-center justify-center gap-1.5 py-2.5 px-3 rounded-xl text-xs sm:text-sm font-semibold transition cursor-pointer whitespace-nowrap">
         <svg class="w-4 h-4 shrink-0" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
           <path stroke-linecap="round" stroke-linejoin="round" d="M4 16v1a3 3 0 003 3h10a3 3 0 003-3v-1M12 4v12m0 0l-4-4m4 4l4-4" />
         </svg>
         <span>PDF to Image</span>
       </button>
 
-      <button type="button" data-tab="compress" class="tab-btn flex items-center justify-center gap-1.5 py-2.5 px-2.5 rounded-xl text-xs sm:text-sm font-semibold transition cursor-pointer">
+      <button type="button" data-tab="compress" class="tab-btn flex items-center justify-center gap-1.5 py-2.5 px-3 rounded-xl text-xs sm:text-sm font-semibold transition cursor-pointer whitespace-nowrap">
         <svg class="w-4 h-4 shrink-0" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
           <path stroke-linecap="round" stroke-linejoin="round" d="M19 14l-7 7m0 0l-7-7m7 7V3" />
         </svg>
         <span>Size Reducer</span>
       </button>
 
-      <button type="button" data-tab="edit" class="tab-btn flex items-center justify-center gap-1.5 py-2.5 px-2.5 rounded-xl text-xs sm:text-sm font-semibold transition cursor-pointer">
+      <button type="button" data-tab="edit" class="tab-btn flex items-center justify-center gap-1.5 py-2.5 px-3 rounded-xl text-xs sm:text-sm font-semibold transition cursor-pointer whitespace-nowrap">
         <svg class="w-4 h-4 shrink-0" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
           <path stroke-linecap="round" stroke-linejoin="round" d="M11 5H6a2 2 0 00-2 2v11a2 2 0 002 2h11a2 2 0 002-2v-5m-1.414-9.414a2 2 0 112.828 2.828L11.828 15H9v-2.828l8.586-8.586z" />
         </svg>
@@ -198,7 +206,91 @@
         </div>
       </section>
 
-      <!-- ==================== PANEL 3: IMAGES TO PDF ==================== -->
+      <!-- ==================== PANEL 3: ORGANIZE / ROTATE / DELETE PAGES ==================== -->
+      <section id="panel-organize" class="tool-panel hidden">
+        <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-2 mb-5">
+          <div>
+            <h2 class="text-xl font-bold text-slate-900">Organize, Rotate &amp; Delete PDF Pages</h2>
+            <p class="text-sm text-slate-500">Visually reorder pages, rotate sideways scans, duplicate pages, insert blanks, or delete what you don't need.</p>
+          </div>
+          <span class="text-xs font-medium bg-indigo-50 text-indigo-700 px-2.5 py-1 rounded-md self-start">Local Memory Mode</span>
+        </div>
+
+        <div id="org-dropzone" class="dropzone border-2 border-dashed border-slate-300 rounded-xl p-8 text-center hover:border-indigo-500 hover:bg-indigo-50/40 transition cursor-pointer">
+          <input type="file" id="org-input" accept="application/pdf" class="hidden" />
+          <div class="w-12 h-12 rounded-full bg-indigo-100 text-indigo-600 flex items-center justify-center mx-auto mb-3">
+            <svg class="w-6 h-6" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+              <path stroke-linecap="round" stroke-linejoin="round" d="M4 6a2 2 0 012-2h2a2 2 0 012 2v2a2 2 0 01-2 2H6a2 2 0 01-2-2V6zm10 0a2 2 0 012-2h2a2 2 0 012 2v2a2 2 0 01-2 2h-2a2 2 0 01-2-2V6zM4 16a2 2 0 012-2h2a2 2 0 012 2v2a2 2 0 01-2 2H6a2 2 0 01-2-2v-2zm10 0a2 2 0 012-2h2a2 2 0 012 2v2a2 2 0 01-2 2h-2a2 2 0 01-2-2v-2z" />
+            </svg>
+          </div>
+          <p class="font-semibold text-slate-800">Select a PDF file to organize its pages</p>
+          <p class="text-xs text-slate-400 mt-1">Drag-and-drop reorder • Rotate 90&deg;/180&deg; • Delete &amp; duplicate • Zero Upload</p>
+        </div>
+
+        <div id="org-workspace" class="mt-6 hidden space-y-4">
+          <div id="org-file-info" class="p-4 bg-slate-50 border border-slate-200 rounded-xl flex items-center justify-between gap-3"></div>
+
+          <!-- Bulk Action Toolbar -->
+          <div class="flex flex-wrap items-center justify-between gap-2 p-3 bg-slate-50 border border-slate-200 rounded-xl">
+            <div class="flex flex-wrap items-center gap-1.5">
+              <button type="button" id="org-rot-all-left" class="text-xs font-semibold px-2.5 py-1.5 rounded-lg border border-slate-300 bg-white hover:border-indigo-400 hover:text-indigo-700 transition cursor-pointer">
+                &#8634; Rotate All Left
+              </button>
+              <button type="button" id="org-rot-all-right" class="text-xs font-semibold px-2.5 py-1.5 rounded-lg border border-slate-300 bg-white hover:border-indigo-400 hover:text-indigo-700 transition cursor-pointer">
+                &#8635; Rotate All Right
+              </button>
+              <button type="button" id="org-reverse-btn" class="text-xs font-semibold px-2.5 py-1.5 rounded-lg border border-slate-300 bg-white hover:border-indigo-400 hover:text-indigo-700 transition cursor-pointer">
+                Reverse Order
+              </button>
+              <button type="button" id="org-add-blank-btn" class="text-xs font-semibold px-2.5 py-1.5 rounded-lg border border-slate-300 bg-white hover:border-indigo-400 hover:text-indigo-700 transition cursor-pointer">
+                + Blank Page
+              </button>
+            </div>
+
+            <div class="flex flex-wrap items-center gap-1.5">
+              <button type="button" id="org-undo-btn" disabled class="text-xs font-semibold px-2.5 py-1.5 rounded-lg border border-slate-300 bg-white hover:bg-slate-100 disabled:opacity-40 cursor-pointer">
+                Undo
+              </button>
+              <button type="button" id="org-restore-btn" class="text-xs font-semibold px-2.5 py-1.5 rounded-lg border border-rose-200 bg-white text-rose-600 hover:bg-rose-50 cursor-pointer">
+                Restore Original
+              </button>
+            </div>
+          </div>
+
+          <p class="text-xs text-slate-500 px-1">
+            Tip: Drag &amp; drop page cards to reorder on desktop, or use the <strong>&lt;</strong> and <strong>&gt;</strong> buttons on mobile.
+          </p>
+
+          <!-- Thumbnail Rendering Progress Bar -->
+          <div id="org-progress-wrap" class="hidden space-y-1.5">
+            <div class="flex items-center justify-between text-xs font-medium text-slate-600">
+              <span id="org-progress-label">Loading previews...</span>
+              <span id="org-progress-percent">0%</span>
+            </div>
+            <div class="w-full h-2 bg-slate-200 rounded-full overflow-hidden">
+              <div id="org-progress-bar" class="h-full bg-indigo-600 transition-all duration-150" style="width: 0%;"></div>
+            </div>
+          </div>
+
+          <!-- Visual Thumbnail Grid -->
+          <div id="org-grid" class="grid grid-cols-2 sm:grid-cols-3 md:grid-cols-4 gap-3"></div>
+
+          <!-- Footer Controls -->
+          <div class="pt-4 border-t border-slate-100 flex flex-wrap items-center justify-between gap-3">
+            <div class="flex flex-wrap items-center gap-3">
+              <button type="button" id="org-reset-btn" class="text-sm text-slate-500 hover:text-rose-600 font-medium px-2 py-2 cursor-pointer">
+                Choose Another File
+              </button>
+              <span id="org-summary-count" class="text-xs font-semibold text-slate-500"></span>
+            </div>
+            <button type="button" id="org-submit-btn" class="bg-indigo-600 hover:bg-indigo-700 disabled:bg-slate-300 disabled:cursor-not-allowed text-white font-semibold text-sm px-6 py-3 rounded-xl shadow-sm transition cursor-pointer">
+              Save PDF &amp; Choose Size
+            </button>
+          </div>
+        </div>
+      </section>
+
+      <!-- ==================== PANEL 4: IMAGES TO PDF ==================== -->
       <section id="panel-img2pdf" class="tool-panel hidden">
         <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-2 mb-5">
           <div>
@@ -244,7 +336,7 @@
         </div>
       </section>
 
-      <!-- ==================== PANEL 4: PDF TO JPG / PNG / WEBP ==================== -->
+      <!-- ==================== PANEL 5: PDF TO JPG / PNG / WEBP ==================== -->
       <section id="panel-pdf2img" class="tool-panel hidden">
         <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-2 mb-5">
           <div>
@@ -338,7 +430,7 @@
         </div>
       </section>
 
-      <!-- ==================== PANEL 5: UNIVERSAL SIZE REDUCER ==================== -->
+      <!-- ==================== PANEL 6: UNIVERSAL SIZE REDUCER ==================== -->
       <section id="panel-compress" class="tool-panel hidden">
         <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-2 mb-5">
           <div>
@@ -448,7 +540,7 @@
         </div>
       </section>
 
-      <!-- ==================== PANEL 6: QUICK EDIT / FIX TEXT IN PDF ==================== -->
+      <!-- ==================== PANEL 7: QUICK EDIT / FIX TEXT IN PDF ==================== -->
       <section id="panel-edit" class="tool-panel hidden">
         <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-2 mb-5">
           <div>
@@ -597,13 +689,13 @@
       <div class="bg-white p-6 rounded-2xl border border-slate-200">
         <h3 class="font-bold text-slate-900 mb-2">Instant Processing Speed</h3>
         <p class="text-sm text-slate-600 leading-relaxed">
-          Because there is no network upload or download queue, PDF documents edit, merge, split, convert, and compress quickly using your device's local processor.
+          Because there is no network upload or download queue, PDF documents edit, organize, merge, split, convert, and compress quickly using your device's local processor.
         </p>
       </div>
       <div class="bg-white p-6 rounded-2xl border border-slate-200">
         <h3 class="font-bold text-slate-900 mb-2">Works Even Offline</h3>
         <p class="text-sm text-slate-600 leading-relaxed">
-          Once the page loads, you can disconnect your internet and continue editing, merging, splitting, converting, or compressing documents seamlessly—proving 100% client-side execution.
+          Once the page loads, you can disconnect your internet and continue editing, organizing, merging, splitting, converting, or compressing documents seamlessly—proving 100% client-side execution.
         </p>
       </div>
     </section>
@@ -648,6 +740,7 @@
   <script src="js/app.js"></script>
   <script src="js/merge.js"></script>
   <script src="js/split.js"></script>
+  <script src="js/organize.js"></script>
   <script src="js/img2pdf.js"></script>
   <script src="js/pdf2img.js"></script>
   <script src="js/compress.js"></script>
