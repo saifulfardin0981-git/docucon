@@ -3,15 +3,15 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>DocuCon — 100% Private Browser PDF & Document Studio | Merge, Split & Compress Offline</title>
-  <meta name="description" content="Merge PDFs, split pages, convert images to PDF, and compress PDF, DOCX, PPTX, XLSX, and image files 100% inside your browser. Zero file uploads, instant speed, and complete privacy." />
-  <meta name="keywords" content="merge pdf offline, browser pdf editor, no upload pdf tool, images to pdf, split pdf private, compress pdf offline, document size reducer, docucon" />
+  <title>DocuCon — 100% Private Browser PDF & Document Studio | Edit, Merge, Split & Compress</title>
+  <meta name="description" content="Edit text in PDFs, merge PDFs, split pages, convert images to PDF, and compress PDF, DOCX, PPTX, XLSX, and image files 100% inside your browser. Zero file uploads and complete privacy." />
+  <meta name="keywords" content="edit pdf offline, fix typo in pdf free, merge pdf offline, browser pdf editor, no upload pdf tool, images to pdf, split pdf private, compress pdf offline, docucon" />
   <meta name="robots" content="index, follow" />
-  <meta name="google-site-verification" content="szzTBA9M0spYxRvIigqb-b7YgYgmaeRI4sXEee-g7PA" />
-  
+  <!-- Re-paste your Google Search Console verification meta tag right below if you already added it -->
+
   <!-- Open Graph for Social Sharing -->
   <meta property="og:title" content="DocuCon — Privacy-First Browser PDF & Document Studio" />
-  <meta property="og:description" content="Your files never leave your device. Merge, split, convert, and compress documents instantly in your browser." />
+  <meta property="og:description" content="Your files never leave your device. Edit, merge, split, convert, and compress documents instantly in your browser." />
   <meta property="og:type" content="website" />
 
   <!-- Tailwind CSS CDN -->
@@ -20,7 +20,7 @@
   <!-- pdf-lib CDN (Client-Side PDF Engine) -->
   <script src="https://unpkg.com/pdf-lib@1.17.1/dist/pdf-lib.min.js"></script>
 
-  <!-- PDF.js CDN (Client-Side PDF Rendering for Compression) -->
+  <!-- PDF.js CDN (Client-Side PDF Rendering for Compression & Editing) -->
   <script src="https://cdnjs.cloudflare.com/ajax/libs/pdf.js/3.11.174/pdf.min.js"></script>
 
   <!-- JSZip CDN (Client-Side DOCX/PPTX/XLSX & ZIP Compression) -->
@@ -34,7 +34,6 @@
   <!-- Top Navigation Bar -->
   <header class="bg-white border-b border-slate-200 sticky top-0 z-40">
     <div class="max-w-6xl mx-auto px-4 sm:px-6 h-16 flex items-center justify-between">
-      <!-- Brand Logo -->
       <a href="#" class="flex items-center gap-2.5 group">
         <div class="w-9 h-9 rounded-lg bg-indigo-600 text-white flex items-center justify-center font-bold text-lg shadow-sm group-hover:bg-indigo-700 transition">
           D
@@ -65,43 +64,50 @@
         Private, Instant PDF Tools — <span class="text-indigo-600">Zero Server Uploads</span>
       </h1>
       <p class="text-slate-600 max-w-2xl mx-auto text-sm sm:text-base">
-        Process sensitive contracts, IDs, and study documents directly on your device using local browser memory. Fast, free, and completely private.
+        Fix typos, merge, split, convert, and compress sensitive documents directly on your device using local browser memory. Fast, free, and completely private.
       </p>
     </section>
 
-    <!-- AdSense-Safe Top Banner Slot (Spaced away from interactive buttons) -->
+    <!-- AdSense-Safe Top Banner Slot -->
     <div id="ad-slot-top" class="w-full max-w-3xl mx-auto mb-8 min-h-[90px] bg-slate-100/80 border border-dashed border-slate-300 rounded-xl flex items-center justify-center text-xs text-slate-400 select-none">
       <span>Advertisement Space (728x90 Responsive Banner)</span>
     </div>
 
     <!-- Tool Navigation Tabs -->
-    <nav aria-label="PDF Tools" class="grid grid-cols-2 sm:grid-cols-4 gap-2 sm:gap-3 max-w-3xl mx-auto mb-6 bg-slate-200/70 p-1.5 rounded-2xl">
-      <button type="button" data-tab="merge" class="tab-btn active flex items-center justify-center gap-2 py-2.5 px-3 rounded-xl text-xs sm:text-sm font-semibold transition cursor-pointer">
+    <nav aria-label="PDF Tools" class="grid grid-cols-2 sm:grid-cols-5 gap-2 max-w-4xl mx-auto mb-6 bg-slate-200/70 p-1.5 rounded-2xl">
+      <button type="button" data-tab="merge" class="tab-btn active flex items-center justify-center gap-1.5 py-2.5 px-2.5 rounded-xl text-xs sm:text-sm font-semibold transition cursor-pointer">
         <svg class="w-4 h-4 shrink-0" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
           <path stroke-linecap="round" stroke-linejoin="round" d="M8 7v8a2 2 0 002 2h6M8 7V5a2 2 0 012-2h4.586a1 1 0 01.707.293l4.414 4.414a1 1 0 01.293.707V15a2 2 0 01-2 2h-2M8 7H6a2 2 0 00-2 2v10a2 2 0 002 2h8a2 2 0 002-2v-2" />
         </svg>
         <span>Merge PDF</span>
       </button>
 
-      <button type="button" data-tab="split" class="tab-btn flex items-center justify-center gap-2 py-2.5 px-3 rounded-xl text-xs sm:text-sm font-semibold transition cursor-pointer">
+      <button type="button" data-tab="split" class="tab-btn flex items-center justify-center gap-1.5 py-2.5 px-2.5 rounded-xl text-xs sm:text-sm font-semibold transition cursor-pointer">
         <svg class="w-4 h-4 shrink-0" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
           <path stroke-linecap="round" stroke-linejoin="round" d="M14.121 14.121L19 19m-7-7l7-7m-7 7l-2.879 2.879M12 12L9.121 9.121m0 5.758a3 3 0 10-4.243 4.243 3 3 0 004.243-4.243zm0-5.758a3 3 0 10-4.243 4.243 3 3 0 004.243-4.243z" />
         </svg>
         <span>Split / Extract</span>
       </button>
 
-      <button type="button" data-tab="img2pdf" class="tab-btn flex items-center justify-center gap-2 py-2.5 px-3 rounded-xl text-xs sm:text-sm font-semibold transition cursor-pointer">
+      <button type="button" data-tab="img2pdf" class="tab-btn flex items-center justify-center gap-1.5 py-2.5 px-2.5 rounded-xl text-xs sm:text-sm font-semibold transition cursor-pointer">
         <svg class="w-4 h-4 shrink-0" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
           <path stroke-linecap="round" stroke-linejoin="round" d="M4 16l4.586-4.586a2 2 0 012.828 0L16 16m-2-2l1.586-1.586a2 2 0 012.828 0L20 14m-6-6h.01M6 20h12a2 2 0 002-2V6a2 2 0 00-2-2H6a2 2 0 00-2 2v12a2 2 0 002 2z" />
         </svg>
         <span>Images to PDF</span>
       </button>
 
-      <button type="button" data-tab="compress" class="tab-btn flex items-center justify-center gap-2 py-2.5 px-3 rounded-xl text-xs sm:text-sm font-semibold transition cursor-pointer">
+      <button type="button" data-tab="compress" class="tab-btn flex items-center justify-center gap-1.5 py-2.5 px-2.5 rounded-xl text-xs sm:text-sm font-semibold transition cursor-pointer">
         <svg class="w-4 h-4 shrink-0" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
           <path stroke-linecap="round" stroke-linejoin="round" d="M19 14l-7 7m0 0l-7-7m7 7V3" />
         </svg>
         <span>Size Reducer</span>
+      </button>
+
+      <button type="button" data-tab="edit" class="tab-btn col-span-2 sm:col-span-1 flex items-center justify-center gap-1.5 py-2.5 px-2.5 rounded-xl text-xs sm:text-sm font-semibold transition cursor-pointer">
+        <svg class="w-4 h-4 shrink-0" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+          <path stroke-linecap="round" stroke-linejoin="round" d="M11 5H6a2 2 0 00-2 2v11a2 2 0 002 2h11a2 2 0 002-2v-5m-1.414-9.414a2 2 0 112.828 2.828L11.828 15H9v-2.828l8.586-8.586z" />
+        </svg>
+        <span>Edit PDF</span>
       </button>
     </nav>
 
@@ -118,7 +124,6 @@
           <span class="text-xs font-medium bg-indigo-50 text-indigo-700 px-2.5 py-1 rounded-md self-start">Local Memory Mode</span>
         </div>
 
-        <!-- Dropzone -->
         <div id="merge-dropzone" class="dropzone border-2 border-dashed border-slate-300 rounded-xl p-8 text-center hover:border-indigo-500 hover:bg-indigo-50/40 transition cursor-pointer">
           <input type="file" id="merge-input" accept="application/pdf" multiple class="hidden" />
           <div class="w-12 h-12 rounded-full bg-indigo-100 text-indigo-600 flex items-center justify-center mx-auto mb-3">
@@ -130,16 +135,14 @@
           <p class="text-xs text-slate-400 mt-1">Supports multiple .pdf files • No file size upload limits</p>
         </div>
 
-        <!-- Selected Files List (Populated by merge.js) -->
         <div id="merge-file-list" class="mt-5 space-y-2 hidden"></div>
 
-        <!-- Action Controls -->
         <div id="merge-actions" class="mt-6 pt-4 border-t border-slate-100 flex flex-wrap items-center justify-between gap-3 hidden">
           <button type="button" id="merge-clear-btn" class="text-sm text-slate-500 hover:text-rose-600 font-medium px-3 py-2 rounded-lg transition cursor-pointer">
             Clear All
           </button>
           <button type="button" id="merge-submit-btn" class="bg-indigo-600 hover:bg-indigo-700 text-white font-semibold text-sm px-6 py-3 rounded-xl shadow-sm transition flex items-center gap-2 cursor-pointer">
-            <span>Merge & Download PDF</span>
+            <span>Merge PDF & Choose Size</span>
             <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
               <path stroke-linecap="round" stroke-linejoin="round" d="M4 16v1a3 3 0 003 3h10a3 3 0 003-3v-1m-4-4l-4 4m0 0l-4-4m4 4V4" />
             </svg>
@@ -157,7 +160,6 @@
           <span class="text-xs font-medium bg-indigo-50 text-indigo-700 px-2.5 py-1 rounded-md self-start">Local Memory Mode</span>
         </div>
 
-        <!-- Dropzone -->
         <div id="split-dropzone" class="dropzone border-2 border-dashed border-slate-300 rounded-xl p-8 text-center hover:border-indigo-500 hover:bg-indigo-50/40 transition cursor-pointer">
           <input type="file" id="split-input" accept="application/pdf" class="hidden" />
           <div class="w-12 h-12 rounded-full bg-indigo-100 text-indigo-600 flex items-center justify-center mx-auto mb-3">
@@ -169,7 +171,6 @@
           <p class="text-xs text-slate-400 mt-1">Processed 100% locally in your browser</p>
         </div>
 
-        <!-- Split Workspace (Populated by split.js) -->
         <div id="split-workspace" class="mt-6 hidden space-y-4">
           <div id="split-file-info" class="p-4 bg-slate-50 border border-slate-200 rounded-xl flex items-center justify-between"></div>
 
@@ -185,7 +186,7 @@
               Choose Another File
             </button>
             <button type="button" id="split-submit-btn" class="bg-indigo-600 hover:bg-indigo-700 text-white font-semibold text-sm px-6 py-3 rounded-xl shadow-sm transition cursor-pointer">
-              Extract & Download PDF
+              Extract PDF & Choose Size
             </button>
           </div>
         </div>
@@ -201,7 +202,6 @@
           <span class="text-xs font-medium bg-indigo-50 text-indigo-700 px-2.5 py-1 rounded-md self-start">Local Memory Mode</span>
         </div>
 
-        <!-- Dropzone -->
         <div id="img-dropzone" class="dropzone border-2 border-dashed border-slate-300 rounded-xl p-8 text-center hover:border-indigo-500 hover:bg-indigo-50/40 transition cursor-pointer">
           <input type="file" id="img-input" accept="image/jpeg, image/png, image/webp" multiple class="hidden" />
           <div class="w-12 h-12 rounded-full bg-indigo-100 text-indigo-600 flex items-center justify-center mx-auto mb-3">
@@ -213,7 +213,6 @@
           <p class="text-xs text-slate-400 mt-1">Supports JPG, PNG, and WebP • Instant local conversion</p>
         </div>
 
-        <!-- Image Preview Grid & Controls (Populated by img2pdf.js) -->
         <div id="img-workspace" class="mt-6 hidden">
           <div class="flex flex-wrap items-center justify-between gap-4 mb-4 p-3.5 bg-slate-50 rounded-xl border border-slate-200">
             <div class="flex items-center gap-3">
@@ -233,7 +232,7 @@
 
           <div class="flex justify-end">
             <button type="button" id="img-submit-btn" class="bg-indigo-600 hover:bg-indigo-700 text-white font-semibold text-sm px-6 py-3 rounded-xl shadow-sm transition cursor-pointer">
-              Create & Download PDF
+              Create PDF & Choose Size
             </button>
           </div>
         </div>
@@ -249,7 +248,6 @@
           <span class="text-xs font-medium bg-indigo-50 text-indigo-700 px-2.5 py-1 rounded-md self-start">Local Memory Mode</span>
         </div>
 
-        <!-- Dropzone -->
         <div id="compress-dropzone" class="dropzone border-2 border-dashed border-slate-300 rounded-xl p-8 text-center hover:border-indigo-500 hover:bg-indigo-50/40 transition cursor-pointer">
           <input type="file" id="compress-input" class="hidden" />
           <div class="w-12 h-12 rounded-full bg-indigo-100 text-indigo-600 flex items-center justify-center mx-auto mb-3">
@@ -261,11 +259,9 @@
           <p class="text-xs text-slate-400 mt-1">PDF, DOCX, PPTX, XLSX, JPG, PNG, WebP, TXT, CSV & more • Zero Upload</p>
         </div>
 
-        <!-- Workspace (Populated by compress.js) -->
         <div id="compress-workspace" class="mt-6 hidden space-y-5">
           <div id="compress-file-info" class="p-4 bg-slate-50 border border-slate-200 rounded-xl flex items-center justify-between gap-3"></div>
 
-          <!-- Compression Strength Preset -->
           <div>
             <p class="text-xs font-semibold text-slate-700 uppercase tracking-wide mb-2">Compression Level</p>
             <div id="compress-level-group" class="grid grid-cols-3 gap-2 sm:gap-3">
@@ -284,7 +280,6 @@
             </div>
           </div>
 
-          <!-- PDF-Specific Options -->
           <div id="compress-pdf-options" class="hidden p-3.5 bg-slate-50 border border-slate-200 rounded-xl space-y-1.5">
             <label for="compress-pdf-mode" class="block text-xs font-semibold text-slate-700">PDF Compression Mode</label>
             <select id="compress-pdf-mode" class="w-full sm:w-auto text-xs sm:text-sm bg-white border border-slate-300 rounded-lg px-3 py-2 focus:outline-none focus:ring-2 focus:ring-indigo-500">
@@ -294,7 +289,6 @@
             <p class="text-[11px] text-slate-500">Smart mode renders pages into optimized JPEGs to shrink large PDFs drastically (selectable text becomes image).</p>
           </div>
 
-          <!-- Image-Specific Options -->
           <div id="compress-img-options" class="hidden p-3.5 bg-slate-50 border border-slate-200 rounded-xl space-y-1.5">
             <label for="compress-img-format" class="block text-xs font-semibold text-slate-700">Output Format</label>
             <select id="compress-img-format" class="w-full sm:w-auto text-xs sm:text-sm bg-white border border-slate-300 rounded-lg px-3 py-2 focus:outline-none focus:ring-2 focus:ring-indigo-500">
@@ -306,17 +300,14 @@
             <p class="text-[11px] text-slate-500">Auto mode converts PNG to JPEG when Extreme or Target KB is set for maximum size drop.</p>
           </div>
 
-          <!-- Office Docs Note -->
           <div id="compress-office-note" class="hidden p-3.5 bg-blue-50 border border-blue-200 rounded-xl text-xs text-blue-800">
             <strong>Safe Office Compression:</strong> Optimizes heavy images inside your DOCX/PPTX/XLSX and repacks with level-9 DEFLATE. Your text, tables, formulas, and slide layouts stay 100% intact.
           </div>
 
-          <!-- Other Formats Note -->
           <div id="compress-other-note" class="hidden p-3.5 bg-slate-100 border border-slate-200 rounded-xl text-xs text-slate-700">
             <strong>Archive Compression:</strong> This file format will be packaged into a maximum-compression <code>.zip</code> archive locally in your browser.
           </div>
 
-          <!-- Optional Exact Target Size (PDF Smart & Image) -->
           <div id="compress-target-wrap" class="p-3.5 bg-slate-50 border border-slate-200 rounded-xl space-y-2">
             <div class="flex flex-wrap items-center justify-between gap-2">
               <label for="compress-target-kb" class="text-xs font-semibold text-slate-700">Optional Target Max Size (KB)</label>
@@ -334,7 +325,6 @@
             </div>
           </div>
 
-          <!-- Progress Bar -->
           <div id="compress-progress-wrap" class="hidden space-y-1.5">
             <div class="flex items-center justify-between text-xs font-medium text-slate-600">
               <span id="compress-progress-label">Preparing...</span>
@@ -345,16 +335,151 @@
             </div>
           </div>
 
-          <!-- Result Comparison Card -->
           <div id="compress-result-box" class="hidden"></div>
 
-          <!-- Actions -->
           <div class="pt-3 border-t border-slate-100 flex flex-wrap items-center justify-between gap-3">
             <button type="button" id="compress-reset-btn" class="text-sm text-slate-500 hover:text-rose-600 font-medium px-3 py-2 cursor-pointer">
               Choose Another File
             </button>
             <button type="button" id="compress-submit-btn" class="bg-indigo-600 hover:bg-indigo-700 text-white font-semibold text-sm px-6 py-3 rounded-xl shadow-sm transition cursor-pointer">
               Reduce File Size
+            </button>
+          </div>
+        </div>
+      </section>
+
+      <!-- ==================== PANEL 5: QUICK EDIT / FIX TEXT IN PDF ==================== -->
+      <section id="panel-edit" class="tool-panel hidden">
+        <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-2 mb-5">
+          <div>
+            <h2 class="text-xl font-bold text-slate-900">Quick Edit / Fix Text in PDF</h2>
+            <p class="text-sm text-slate-500">Cover typos, dates, or names with a matching color patch and type crisp replacement text — supports English &amp; Bangla.</p>
+          </div>
+          <span class="text-xs font-medium bg-indigo-50 text-indigo-700 px-2.5 py-1 rounded-md self-start">Local Memory Mode</span>
+        </div>
+
+        <!-- Dropzone -->
+        <div id="edit-dropzone" class="dropzone border-2 border-dashed border-slate-300 rounded-xl p-8 text-center hover:border-indigo-500 hover:bg-indigo-50/40 transition cursor-pointer">
+          <input type="file" id="edit-input" accept="application/pdf" class="hidden" />
+          <div class="w-12 h-12 rounded-full bg-indigo-100 text-indigo-600 flex items-center justify-center mx-auto mb-3">
+            <svg class="w-6 h-6" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+              <path stroke-linecap="round" stroke-linejoin="round" d="M11 5H6a2 2 0 00-2 2v11a2 2 0 002 2h11a2 2 0 002-2v-5m-1.414-9.414a2 2 0 112.828 2.828L11.828 15H9v-2.828l8.586-8.586z" />
+            </svg>
+          </div>
+          <p class="font-semibold text-slate-800">Select a PDF file to edit or fix typos</p>
+          <p class="text-xs text-slate-400 mt-1">Zero Upload • Add text, whiteout patches &amp; color-matched fixes</p>
+        </div>
+
+        <!-- Editor Workspace (Populated by edit.js) -->
+        <div id="edit-workspace" class="hidden space-y-4">
+          <div class="flex flex-wrap items-center justify-between gap-2 text-xs text-slate-600 px-1">
+            <span id="edit-file-label" class="font-semibold truncate max-w-full"></span>
+            <div class="flex items-center gap-2 shrink-0">
+              <button type="button" id="edit-prev-page" class="px-2.5 py-1 rounded-lg bg-slate-100 hover:bg-slate-200 disabled:opacity-40 font-semibold cursor-pointer">&larr; Prev</button>
+              <span id="edit-page-indicator" class="font-bold text-slate-800 min-w-[72px] text-center">Page 1 / 1</span>
+              <button type="button" id="edit-next-page" class="px-2.5 py-1 rounded-lg bg-slate-100 hover:bg-slate-200 disabled:opacity-40 font-semibold cursor-pointer">Next &rarr;</button>
+            </div>
+          </div>
+
+          <!-- Primary Tool Bar -->
+          <div class="flex flex-wrap items-center justify-between gap-3 p-3 bg-slate-50 border border-slate-200 rounded-xl">
+            <div id="edit-mode-group" class="flex flex-wrap items-center gap-1.5">
+              <button type="button" data-mode="cover" class="px-3 py-1.5 rounded-lg border border-indigo-600 bg-indigo-600 text-white text-xs font-semibold transition cursor-pointer">
+                Fix / Cover + Text
+              </button>
+              <button type="button" data-mode="text" class="px-3 py-1.5 rounded-lg border border-slate-300 bg-white text-slate-700 text-xs font-semibold transition cursor-pointer">
+                + Add Text
+              </button>
+              <button type="button" data-mode="select" class="px-3 py-1.5 rounded-lg border border-slate-300 bg-white text-slate-700 text-xs font-semibold transition cursor-pointer">
+                Select / Move
+              </button>
+              <button type="button" data-mode="eyedropper" class="px-3 py-1.5 rounded-lg border border-slate-300 bg-white text-slate-700 text-xs font-semibold transition cursor-pointer" title="Pick page background color">
+                Pick BG Color
+              </button>
+            </div>
+
+            <div class="flex flex-wrap items-center gap-2">
+              <select id="edit-zoom-select" aria-label="Zoom" class="text-xs bg-white border border-slate-300 rounded-lg px-2 py-1.5 font-medium focus:outline-none focus:ring-2 focus:ring-indigo-500">
+                <option value="100">Fit Width</option>
+                <option value="130">Zoom 130%</option>
+                <option value="160">Zoom 160%</option>
+              </select>
+              <button type="button" id="edit-undo-btn" disabled class="text-xs font-semibold px-2.5 py-1.5 rounded-lg border border-slate-300 bg-white hover:bg-slate-100 disabled:opacity-40 cursor-pointer">
+                Undo
+              </button>
+              <button type="button" id="edit-clear-page-btn" class="text-xs font-semibold px-2.5 py-1.5 rounded-lg border border-rose-200 bg-white text-rose-600 hover:bg-rose-50 cursor-pointer">
+                Clear Page
+              </button>
+            </div>
+          </div>
+
+          <p id="edit-hint-bar" class="text-xs text-indigo-700 bg-indigo-50/70 border border-indigo-100 rounded-lg px-3 py-2"></p>
+
+          <!-- Selected Edit Inspector Bar -->
+          <div id="edit-inspector" class="hidden p-3.5 bg-indigo-50/60 border border-indigo-200 rounded-xl space-y-3">
+            <div class="flex flex-col sm:flex-row sm:items-start gap-2.5">
+              <textarea id="edit-prop-text" rows="2" placeholder="Type replacement or new text here (English or বাংলা)..." class="flex-1 px-3 py-2 text-sm bg-white border border-slate-300 rounded-lg focus:outline-none focus:ring-2 focus:ring-indigo-500"></textarea>
+              <button type="button" id="edit-prop-delete" class="px-3 py-2 rounded-lg bg-rose-600 hover:bg-rose-700 text-white text-xs font-semibold shrink-0 cursor-pointer">
+                Delete Edit
+              </button>
+            </div>
+
+            <div class="flex flex-wrap items-center gap-2.5 text-xs">
+              <select id="edit-prop-font" aria-label="Font family" class="bg-white border border-slate-300 rounded-lg px-2 py-1.5 font-medium">
+                <option value="helvetica">Helvetica / Sans</option>
+                <option value="times">Times New Roman</option>
+                <option value="courier">Courier Mono</option>
+              </select>
+
+              <label class="flex items-center gap-1 font-medium text-slate-700">
+                <span>Size</span>
+                <input type="number" id="edit-prop-size" min="6" max="96" step="0.5" value="12" class="w-16 px-2 py-1 bg-white border border-slate-300 rounded-lg text-xs" />
+              </label>
+
+              <button type="button" id="edit-prop-bold" class="w-7 h-7 rounded-lg border border-slate-300 bg-white text-slate-700 font-extrabold cursor-pointer" title="Bold">B</button>
+              <button type="button" id="edit-prop-italic" class="w-7 h-7 rounded-lg border border-slate-300 bg-white text-slate-700 italic font-serif font-bold cursor-pointer" title="Italic">I</button>
+
+              <select id="edit-prop-align" aria-label="Text alignment" class="bg-white border border-slate-300 rounded-lg px-2 py-1.5 font-medium">
+                <option value="left">Align Left</option>
+                <option value="center">Center</option>
+                <option value="right">Align Right</option>
+              </select>
+
+              <label class="flex items-center gap-1 font-medium text-slate-700 cursor-pointer">
+                <span>Text</span>
+                <input type="color" id="edit-prop-text-color" value="#0f172a" class="w-7 h-7 p-0.5 rounded border border-slate-300 bg-white cursor-pointer" />
+              </label>
+
+              <label class="flex items-center gap-1.5 font-medium text-slate-700 cursor-pointer ml-1">
+                <input type="checkbox" id="edit-prop-has-cover" checked class="rounded border-slate-300 text-indigo-600 focus:ring-indigo-500" />
+                <span>Cover Box</span>
+              </label>
+
+              <label id="edit-prop-fill-wrap" class="flex items-center gap-1 font-medium text-slate-700 cursor-pointer">
+                <span>Fill</span>
+                <input type="color" id="edit-prop-fill-color" value="#ffffff" class="w-7 h-7 p-0.5 rounded border border-slate-300 bg-white cursor-pointer" />
+              </label>
+            </div>
+          </div>
+
+          <!-- Interactive PDF Stage -->
+          <div id="edit-stage-scroll" class="w-full overflow-x-auto bg-slate-200/80 border border-slate-300 rounded-xl p-3 sm:p-4">
+            <div id="edit-stage-inner" class="relative mx-auto shadow-md bg-white" style="width: 100%; max-width: 820px;">
+              <canvas id="edit-pdf-canvas" class="block w-full h-auto"></canvas>
+              <div id="edit-overlay" class="absolute inset-0" style="touch-action: none;"></div>
+            </div>
+          </div>
+
+          <!-- Bottom Actions -->
+          <div class="pt-3 border-t border-slate-100 flex flex-wrap items-center justify-between gap-3">
+            <div class="flex items-center gap-3">
+              <button type="button" id="edit-reset-btn" class="text-sm text-slate-500 hover:text-rose-600 font-medium px-2 py-2 cursor-pointer">
+                Choose Another File
+              </button>
+              <span id="edit-summary-count" class="text-xs font-semibold text-slate-500">No edits yet</span>
+            </div>
+            <button type="button" id="edit-submit-btn" class="bg-indigo-600 hover:bg-indigo-700 text-white font-semibold text-sm px-6 py-3 rounded-xl shadow-sm transition cursor-pointer">
+              Save PDF & Choose Size
             </button>
           </div>
         </div>
@@ -378,24 +503,28 @@
       <div class="bg-white p-6 rounded-2xl border border-slate-200">
         <h3 class="font-bold text-slate-900 mb-2">Instant Processing Speed</h3>
         <p class="text-sm text-slate-600 leading-relaxed">
-          Because there is no network upload or download queue, large multi-page PDF documents merge, split, and compress quickly using your device's local processor.
+          Because there is no network upload or download queue, PDF documents edit, merge, split, and compress quickly using your device's local processor.
         </p>
       </div>
       <div class="bg-white p-6 rounded-2xl border border-slate-200">
         <h3 class="font-bold text-slate-900 mb-2">Works Even Offline</h3>
         <p class="text-sm text-slate-600 leading-relaxed">
-          Once the page loads, you can disconnect your internet and continue merging, splitting, or compressing documents seamlessly—proving 100% client-side execution.
+          Once the page loads, you can disconnect your internet and continue editing, merging, splitting, or compressing documents seamlessly—proving 100% client-side execution.
         </p>
       </div>
     </section>
 
-    <!-- FAQ Section for Search Traffic & AdSense Approval -->
+    <!-- FAQ Section -->
     <section class="bg-white rounded-2xl border border-slate-200 p-6 sm:p-8 mb-8">
       <h2 class="text-xl font-bold text-slate-900 mb-5">Frequently Asked Questions</h2>
       <div class="space-y-4 text-sm">
         <div>
           <h3 class="font-semibold text-slate-800">Are my PDF files really kept private?</h3>
           <p class="text-slate-600 mt-1">Yes. All document operations use client-side JavaScript (<code>pdf-lib</code>, <code>PDF.js</code>, and <code>JSZip</code>) inside your browser tab. You can verify this by opening your browser's Network tab—zero file data is transmitted over the internet.</p>
+        </div>
+        <div class="border-t border-slate-100 pt-4">
+          <h3 class="font-semibold text-slate-800">Is text hidden under a whiteout patch permanently removed?</h3>
+          <p class="text-slate-600 mt-1">Best Quality mode keeps the PDF vector-sharp and covers the typo visually. For confidential information, choose <strong>Balanced</strong> or <strong>Compressed</strong> when saving so pages are flattened into pixels and the covered text cannot be copied.</p>
         </div>
         <div class="border-t border-slate-100 pt-4">
           <h3 class="font-semibold text-slate-800">Is there a limit on file size or number of pages?</h3>
@@ -427,5 +556,6 @@
   <script src="js/split.js"></script>
   <script src="js/img2pdf.js"></script>
   <script src="js/compress.js"></script>
+  <script src="js/edit.js"></script>
 </body>
 </html>
